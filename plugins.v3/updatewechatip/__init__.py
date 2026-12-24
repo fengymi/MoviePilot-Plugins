@@ -2,6 +2,7 @@ import ipaddress
 import json
 import random
 import re
+import socket
 import secrets
 import threading
 import time
@@ -38,7 +39,7 @@ class UpdateWeChatIp(_PluginBase):
     # 插件图标
     plugin_icon = "Wecom_A.png"
     # 插件版本，必须和 package.v3.json 中保持一致
-    plugin_version = "2.0.3"
+    plugin_version = "2.1.0"
     # 作者信息
     plugin_author = "书小白,iamchq"
     author_url = "https://github.com/thshu/MoviePilot-Plugins"
@@ -77,6 +78,13 @@ class UpdateWeChatIp(_PluginBase):
     onlyonce = False
     _cron = ""
     _timer: threading.Timer = None
+
+    # DDNS 域名和可信 IP 更新策略
+    _ddns_domains = ""
+    _ip_update_mode = "overwrite"
+    _ip_history_limit = 5
+    _last_resolved_ips: List[str] = []
+    _pending_ips: List[str] = []
 
     _UpdateLogKey = 'UpdateLog'
     # IP 更新记录保留条数
@@ -125,6 +133,16 @@ class UpdateWeChatIp(_PluginBase):
         self._wwrtx_sid = config.get("_wwrtx_sid")
         self._app_id = config.get("_app_id")
         self._cron = config.get("_cron")
+        self._ddns_domains = str(config.get("_ddns_domains") or "")
+        self._ip_update_mode = str(config.get("_ip_update_mode") or "overwrite")
+        if self._ip_update_mode not in ("overwrite", "append", "rolling"):
+            self._ip_update_mode = "overwrite"
+        try:
+            self._ip_history_limit = max(1, int(config.get("_ip_history_limit", 5) or 5))
+        except (TypeError, ValueError):
+            self._ip_history_limit = 5
+        self._last_resolved_ips = self._normalize_ips(config.get("_last_resolved_ips") or [])
+        self._pending_ips = []
         self._party_cache_data = config.get("_party_cache_data")
         configured_ip_urls = config.get("_ip_urls")
         parsed_ip_urls = self._parse_ip_urls(configured_ip_urls)
@@ -464,6 +482,7 @@ class UpdateWeChatIp(_PluginBase):
         except ValueError:
             raise HTTPException(status_code=400, detail="非法 IPv4 地址")
         self._ip = candidate
+        self._pending_ips = [candidate]
         results = self._save_ip_config()
         return UpdateIpResult(
             success=bool(results) and all(item.status for item in results),
@@ -630,6 +649,67 @@ class UpdateWeChatIp(_PluginBase):
                             }
                         ]
                     }
+                    ,{
+                        'component': 'VRow',
+                        'content': [
+                            {
+                                'component': 'VCol',
+                                'props': {'cols': 12},
+                                'content': [
+                                    {
+                                        'component': 'VTextarea',
+                                        'props': {
+                                            'model': '_ddns_domains',
+                                            'label': 'DDNS域名（选填）',
+                                            'rows': 2,
+                                            'placeholder': '多个域名用逗号、分号或换行分隔',
+                                            'hint': '解析到的 IPv4 会写入企业微信可信IP；留空时使用公网IP。',
+                                            'persistent-hint': True
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        'component': 'VRow',
+                        'content': [
+                            {
+                                'component': 'VCol',
+                                'props': {'cols': 12, 'md': 6},
+                                'content': [
+                                    {
+                                        'component': 'VSelect',
+                                        'props': {
+                                            'model': '_ip_update_mode',
+                                            'label': 'IP更新方式',
+                                            'items': [
+                                                {'title': '覆盖', 'value': 'overwrite'},
+                                                {'title': '追加', 'value': 'append'},
+                                                {'title': '滚动', 'value': 'rolling'}
+                                            ]
+                                        }
+                                    }
+                                ]
+                            },
+                            {
+                                'component': 'VCol',
+                                'props': {'cols': 12, 'md': 6},
+                                'content': [
+                                    {
+                                        'component': 'VTextField',
+                                        'props': {
+                                            'model': '_ip_history_limit',
+                                            'label': '滚动IP上限',
+                                            'type': 'number',
+                                            'min': 1,
+                                            'placeholder': '滚动模式保留的IP数量'
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
                 ]
             }
         ], {
@@ -639,6 +719,10 @@ class UpdateWeChatIp(_PluginBase):
             "_party_cache_data": {},
             "_cron": '*/10 * * * *',
             "_ip_urls": "",
+            "_ddns_domains": "",
+            "_ip_update_mode": "overwrite",
+            "_ip_history_limit": 5,
+            "_last_resolved_ips": [],
             "onlyonce": False
         }
 
@@ -735,7 +819,7 @@ class UpdateWeChatIp(_PluginBase):
         data_list = sorted(update_log, key=lambda x: x.UpdateTime, reverse=True)[:self._update_log_limit]
         groups: List[Tuple[Tuple[str, str], List[UpdateLogDto]]] = []
         for row in data_list:
-            group_key = (row.ip, row.UpdateTime.strftime('%Y-%m-%d %H:%M:%S'))
+            group_key = (row.display_ip, row.UpdateTime.strftime('%Y-%m-%d %H:%M:%S'))
             if groups and groups[-1][0] == group_key:
                 groups[-1][1].append(row)
             else:
@@ -773,7 +857,7 @@ class UpdateWeChatIp(_PluginBase):
                     {"component": "div", "props": {"class": "flex-shrink-0 text-no-wrap font-monospace",
                                                    "style": {"width": "148px", "fontSize": "16px",
                                                              "lineHeight": "1.4"}},
-                     "text": group[-1].ip},
+                     "text": group[-1].display_ip},
                     {"component": "div", "props": {"style": {"width": "320px", "minWidth": "160px"}}, "content": [{
                         "component": "div",
                         "props": {"class": "d-flex flex-column"},
@@ -827,7 +911,7 @@ class UpdateWeChatIp(_PluginBase):
                          {"component": "span",
                           "props": {"class": "text-no-wrap font-monospace",
                                     "style": {"fontSize": "13px"}},
-                          "text": group[-1].ip},
+                          "text": group[-1].display_ip},
                          {"component": "span",
                           "props": {"class": "font-monospace",
                                     "style": {"fontSize": "13px"}},
@@ -1332,32 +1416,45 @@ class UpdateWeChatIp(_PluginBase):
                         return False
         return True
 
-    def _save_ip_config(self, app_ids: Optional[List[str]] = None) -> List['UpdateLogDto']:
+    def _save_ip_config(self, app_ids: Optional[List[str]] = None,
+                        target_ips: Optional[List[str]] = None) -> List['UpdateLogDto']:
         """
         把当前公网 IP 写入指定应用的可信IP列表。
 
         :param app_ids: 待写入的应用 ID；为空时按配置顺序写入全部应用
         :return: 每个应用的写入结果，供调用方按其真实结果通知
         """
-        logger.info(f"更新IP为:{self._ip}")
+        target_ips = self._normalize_ips(target_ips or getattr(self, '_pending_ips', []) or [self._ip])
+        logger.info(f"更新IP为:{','.join(target_ips)}")
         # 同一次更新共用时间戳，避免逐个应用的写入记录在详情页按秒被拆成多组
         now = datetime.now()
         _update_log: List[UpdateLogDto] = []
         url = 'https://work.weixin.qq.com/wework_admin/apps/saveIpConfig?lang=zh_CN&f=json&ajax=1'
         for appId in (app_ids or self._app_ids()):
-            data = {
-                'app_id': appId,
-                'ipList[]': self._ip
-            }
+            old_ips = []
+            try:
+                app_data = self._get_corp_app_v2(appId).get('app') or {}
+                old_ips = self._normalize_ips((app_data.get('white_ip_list') or {}).get('ip') or [])
+            except Exception as err:
+                logger.warning(f"读取 {appId} 原可信IP失败，将按空列表处理: {err}")
+            new_ips = self._build_ip_list(old_ips, target_ips)
+            if len(new_ips) == 1:
+                data = {'app_id': appId, 'ipList[]': new_ips[0]}
+            else:
+                data = [('app_id', appId)] + [('ipList[]', address) for address in new_ips]
+            old_display = self._ip_display(old_ips)
+            new_display = self._ip_display(new_ips)
             try:
                 res = self._se.post_res(url, data=data, timeout=15, raise_exception=True)
             except RequestException as e:
                 logger.error(f"{appId}更新IP白名单请求异常: {e}")
                 _update_log.append(UpdateLogDto(
                     status=False,
-                    ip=self._ip,
+                    ip=new_display,
                     app_id=appId,
-                    result=f"请求异常: {e}",
+                    result=f"{old_display} -> {new_display}；请求异常: {e}",
+                    old_ip=old_display,
+                    new_ip=new_display,
                     UpdateTime=now,
                 ))
                 continue
@@ -1365,7 +1462,7 @@ class UpdateWeChatIp(_PluginBase):
             if not success:
                 logger.error(f"{appId}更新IP白名单失败（{self._fail_hint(res)}），返回值：{self._result_brief(res.text)}")
             else:
-                logger.info(f'{appId}更新白名单成功，更新IP为：{self._ip}，接口返回值：{self._result_brief(res.text)}')
+                logger.info(f'{appId}更新白名单成功，更新IP为：{old_display} -> {new_display}，接口返回值：{self._result_brief(res.text)}')
 
             result_text = res.text
             if not success and res.status_code >= 400:
@@ -1373,9 +1470,11 @@ class UpdateWeChatIp(_PluginBase):
                 result_text = f"HTTP {res.status_code} {self._result_brief(res.text, 200)}".strip()
             _update_log.append(UpdateLogDto(
                 status=success,
-                ip=self._ip,
+                ip=new_display,
                 app_id=appId,
-                result=result_text,
+                result=f"{old_display} -> {new_display}；{result_text}",
+                old_ip=old_display,
+                new_ip=new_display,
                 UpdateTime=now,
             ))
 
@@ -1394,6 +1493,10 @@ class UpdateWeChatIp(_PluginBase):
             '_enabled': self._enabled,
             '_wwrtx_sid': self._wwrtx_sid,
             '_app_id': self._app_id,
+            '_ddns_domains': self._ddns_domains,
+            '_ip_update_mode': self._ip_update_mode,
+            '_ip_history_limit': self._ip_history_limit,
+            '_last_resolved_ips': self._last_resolved_ips,
             '_party_cache_data': self._party_cache_data,
             '_cron': self._cron,
         })
@@ -1708,6 +1811,68 @@ class UpdateWeChatIp(_PluginBase):
         )
 
     @staticmethod
+    def _normalize_ips(value) -> List[str]:
+        """返回去重后的 IPv4 列表，保留输入顺序。"""
+        if isinstance(value, str):
+            values = re.split(r'[\s,，;；]+', value)
+        elif isinstance(value, (list, tuple, set)):
+            values = value
+        else:
+            values = []
+        result = []
+        for item in values:
+            candidate = str(item or '').strip()
+            try:
+                ipaddress.IPv4Address(candidate)
+            except ValueError:
+                continue
+            if candidate not in result:
+                result.append(candidate)
+        return result
+
+    def _resolve_ddns_domains(self) -> List[str]:
+        """解析多个 DDNS 域名，返回去重后的 IPv4 地址。"""
+        domains = [item.strip() for item in re.split(r'[\s,，;；]+', getattr(self, '_ddns_domains', '') or '') if item.strip()]
+        addresses = []
+        for domain in domains:
+            try:
+                infos = socket.getaddrinfo(domain, None, socket.AF_INET)
+                domain_addresses = []
+                for info in infos:
+                    address = info[4][0]
+                    if address not in addresses:
+                        addresses.append(address)
+                    if address not in domain_addresses:
+                        domain_addresses.append(address)
+                if domain_addresses:
+                    logger.info(f"域名解析成功: {domain} -> {', '.join(domain_addresses)}")
+                else:
+                    logger.warning(f"域名解析未得到 IPv4: {domain}")
+            except Exception as err:
+                logger.warning(f"域名解析失败: {domain}, {err}")
+        return addresses
+
+    def _build_ip_list(self, old_ips, new_ips) -> List[str]:
+        """按覆盖、追加或滚动策略生成可信IP列表。"""
+        old_list = self._normalize_ips(old_ips)
+        new_list = self._normalize_ips(new_ips)
+        mode = getattr(self, '_ip_update_mode', 'overwrite')
+        if mode == 'append':
+            return self._normalize_ips(old_list + new_list)
+        if mode == 'rolling':
+            result = old_list[:]
+            for address in new_list:
+                if address in result:
+                    result.remove(address)
+                result.append(address)
+            return result[-max(1, int(getattr(self, '_ip_history_limit', 5) or 5)):]
+        return new_list
+
+    @staticmethod
+    def _ip_display(value) -> str:
+        return ','.join(UpdateWeChatIp._normalize_ips(value)) or '(空)'
+
+    @staticmethod
     def _parse_ip_urls(value) -> List[str]:
         """把英文逗号分隔的接口配置拆成 URL 列表，忽略空项和非 HTTP(S) 地址。"""
         if isinstance(value, (list, tuple)):
@@ -1770,13 +1935,16 @@ class UpdateWeChatIp(_PluginBase):
             logger.error(f"获取企业应用配置异常: {e}")
         return {}
 
-    def _apps_missing_ip(self) -> List[str]:
-        """返回可信IP列表未包含当前公网 IP 的应用，读取失败的应用按缺少处理。"""
+    def _apps_missing_ip(self, target_ips: Optional[List[str]] = None) -> List[str]:
+        """返回按当前更新策略需要写入的应用。"""
         logger.info("开始校验各应用的可信IP列表")
+        target_ips = self._normalize_ips(target_ips or getattr(self, '_pending_ips', []) or [self._ip])
         missing: List[str] = []
         for app_id in self._app_ids():
             white_ip_list = (self._get_corp_app_v2(app_id).get('app') or {}).get('white_ip_list') or {}
-            if self._ip in (white_ip_list.get('ip') or []):
+            old_ips = self._normalize_ips(white_ip_list.get('ip') or [])
+            new_ips = self._build_ip_list(old_ips, target_ips)
+            if new_ips == old_ips:
                 continue
             missing.append(app_id)
         return missing
@@ -1786,17 +1954,18 @@ class UpdateWeChatIp(_PluginBase):
         if not results:
             return
         failed = [row for row in results if not row.status]
+        display_ip = ','.join(getattr(self, '_pending_ips', []) or [self._ip])
         if not failed:
-            text = "触发IP更新,最新IP为：" + self._ip
+            text = "触发IP更新,最新IP为：" + display_ip
         elif len(failed) == len(results):
             detail = "；".join(
                 f"{row.app_id}：{self._log_result_text(row.status, row.result)}" for row in failed[:3]
             )
             if len(failed) > 3:
                 detail += f"；共 {len(failed)} 个应用失败"
-            text = f"IP更新失败，最新IP为：{self._ip}\n{detail}"
+            text = f"IP更新失败，最新IP为：{display_ip}\n{detail}"
         else:
-            text = (f"IP更新部分失败，最新IP为：{self._ip}；成功 {len(results) - len(failed)} 个，"
+            text = (f"IP更新部分失败，最新IP为：{display_ip}；成功 {len(results) - len(failed)} 个，"
                     f"失败 {len(failed)} 个（{'、'.join(row.app_id for row in failed[:3])}）")
         self.post_message(title='企业微信IP更新', text=text)
 
@@ -1825,19 +1994,31 @@ class UpdateWeChatIp(_PluginBase):
                 self._notify_login_invalid(first)
             return
         self._clear_fail()
-        self._ip = self.get_ip_from_url()
-        if not self._ip:
+        public_ip = self.get_ip_from_url()
+        if not public_ip:
             logger.error("获取当前公网IP失败，跳过本次检测")
             return
+        self._ip = public_ip
+        resolved_ips = self._resolve_ddns_domains()
+        self._pending_ips = self._normalize_ips(resolved_ips or [public_ip])
+        if not resolved_ips:
+            logger.info(f"未配置或未解析到 DDNS 域名，使用公网IP：{public_ip}")
         if not self._app_ids():
             logger.error("未配置应用ID，跳过可信IP校验")
             return
-        missing_apps = self._apps_missing_ip()
+        missing_apps = self._apps_missing_ip(self._pending_ips)
         if not missing_apps:
-            logger.debug(f"可信IP列表已包含当前IP {self._ip}，无需更新")
+            self._last_resolved_ips = list(self._pending_ips)
+            logger.debug(f"可信IP列表已符合更新策略：{','.join(self._pending_ips)}，无需更新")
             return
-        logger.info(f"以下应用缺少当前IP {self._ip}：{','.join(missing_apps)}")
-        self._notify_ip_update(self._save_ip_config(missing_apps))
+        logger.info(f"以下应用需要更新可信IP {','.join(missing_apps)}：{','.join(self._pending_ips)}")
+        results = self._save_ip_config(missing_apps)
+        if results and all(row.status for row in results):
+            self._last_resolved_ips = list(self._pending_ips)
+            config = self.get_config() or {}
+            config['_last_resolved_ips'] = self._last_resolved_ips
+            self.update_config(config)
+        self._notify_ip_update(results)
 
 
 @dataclass
@@ -1847,6 +2028,8 @@ class UpdateLogDto:
     ip: str
     app_id: str
     result: str
+    old_ip: str = ""
+    new_ip: str = ""
     UpdateTime: Optional[datetime] = None
 
     def __post_init__(self):
@@ -1861,6 +2044,8 @@ class UpdateLogDto:
             "ip": self.ip,
             "app_id": self.app_id,
             "result": self.result,
+            "old_ip": self.old_ip or self.ip,
+            "new_ip": self.new_ip or self.ip,
             "UpdateTime": self.UpdateTime.isoformat()
         }
 
@@ -1878,8 +2063,17 @@ class UpdateLogDto:
             ip=str(raw.get('ip') or ''),
             app_id=str(raw.get('app_id') or ''),
             result=str(raw.get('result') or ''),
+            old_ip=str(raw.get('old_ip') or raw.get('ip') or ''),
+            new_ip=str(raw.get('new_ip') or raw.get('ip') or ''),
             UpdateTime=update_time,
         )
+
+    @property
+    def display_ip(self) -> str:
+        """以 old -> new 形式显示更新前后的可信IP。"""
+        old_value = self.old_ip or self.ip or '(空)'
+        new_value = self.new_ip or self.ip or '(空)'
+        return f"{old_value} -> {new_value}"
 
 
 class UpdateIpResult(BaseModel):
