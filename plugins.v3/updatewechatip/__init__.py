@@ -4,6 +4,7 @@ import random
 import re
 import socket
 import secrets
+import html
 import threading
 import time
 import uuid
@@ -39,7 +40,7 @@ class UpdateWeChatIp(_PluginBase):
     # 插件图标
     plugin_icon = "Wecom_A.png"
     # 插件版本，必须和 package.v3.json 中保持一致
-    plugin_version = "2.1.2"
+    plugin_version = "2.1.4"
     # 作者信息
     plugin_author = "书小白,iamchq"
     author_url = "https://github.com/thshu/MoviePilot-Plugins"
@@ -472,6 +473,24 @@ class UpdateWeChatIp(_PluginBase):
                 "response_model": UpdateIpResult,
                 "responses": {400: {"description": "非法 IPv4 地址"}},
             },
+            {
+                "path": "/login",
+                "endpoint": self.Login,
+                "methods": ["GET"],
+                "auth": "apikey",
+                "summary": "获取企业微信登录二维码",
+                "response_class": Response,
+                "response_model": None,
+            },
+            {
+                "path": "/login/complete",
+                "endpoint": self.LoginComplete,
+                "methods": ["GET", "POST"],
+                "auth": "apikey",
+                "summary": "提交扫码完成",
+                "response_class": Response,
+                "response_model": None,
+            },
         ]
 
     def UpdateIp(self, ip: str) -> UpdateIpResult:
@@ -490,6 +509,37 @@ class UpdateWeChatIp(_PluginBase):
             updated=len(results),
             failed_app_ids=[item.app_id for item in results if not item.status],
         )
+
+    def Login(self):
+        """由插件详情页点击登录时生成二维码页面。"""
+        self._qrcode_key = self._get_key()
+        if not self._qrcode_key:
+            return Response("获取企业微信二维码失败，请查看 MoviePilot 日志。", status_code=502,
+                            media_type="text/plain")
+        image_url = self._qrcode(self._qrcode_key, channel=NotificationChannel.Web)
+        if not image_url:
+            return Response("获取企业微信二维码图片失败，请查看 MoviePilot 日志。", status_code=502,
+                            media_type="text/plain")
+        safe_url = html.escape(image_url, quote=True)
+        complete_url = f"/api/v1/plugin/{self.__class__.__name__}/login/complete"
+        return Response(
+            f'''<!doctype html><meta charset="utf-8"><title>企业微信登录</title>
+            <style>body{{font-family:system-ui;text-align:center;padding:24px}}
+            img{{max-width:min(80vw,420px);display:block;margin:20px auto}}
+            button{{padding:10px 24px;font-size:16px}}</style>
+            <h2>请使用企业微信扫码</h2><img src="{safe_url}" alt="企业微信登录二维码">
+            <p>扫码后点击下面的按钮继续。</p>
+            <form method="post" action="{complete_url}"><button type="submit">扫码完成</button></form>''',
+            media_type="text/html",
+        )
+
+    def LoginComplete(self):
+        """处理插件详情页中的扫码完成按钮。"""
+        if not self._qrcode_key:
+            return Response("二维码不存在或已过期，请返回插件页重新点击登录。", status_code=400,
+                            media_type="text/plain")
+        self._login(None, None)
+        return Response("已提交登录检查，请返回 MoviePilot 查看登录结果。", media_type="text/plain")
 
     def get_img(self, uuid: str, t: Optional[str] = None):
         """输出最近一次登录二维码图片，凭据为本次登录签发的令牌 t。"""
@@ -826,61 +876,51 @@ class UpdateWeChatIp(_PluginBase):
             else:
                 groups.append((group_key, [row]))
 
-        update_log_trs = [
-            {
+        # 表头和记录共享列宽。允许 IP 和错误信息在各自列内折行。
+        columns = ("状态", "应用ID", "IP 变更", "结果", "更新时间")
+        widths = ("0 0 76px", "0 1 168px", "3 1 0px", "1 1 64px", "0 1 154px")
+        wrap = {"minWidth": "0", "whiteSpace": "normal", "overflowWrap": "anywhere"}
+
+        def log_row(cells: List[dict], header: bool = False) -> dict:
+            style = {"gap": "12px", "lineHeight": "1.5", "fontSize": "13px" if header else "14px"}
+            if not header:
+                style["borderTop"] = "1px solid rgba(0, 0, 0, 0.08)"
+            return {
                 "component": "div",
-                "props": {"class": "d-none d-sm-flex flex-wrap align-baseline px-4 py-2",
-                          "style": {"gap": "12px", "rowGap": "4px", "lineHeight": "1.4",
-                                    "borderTop": "1px solid rgba(0, 0, 0, 0.08)"}},
+                "props": {"class": "d-none d-md-flex align-start px-4 py-2"
+                                   + (" text-medium-emphasis" if header else ""),
+                          "style": style},
                 "content": [
-                    {"component": "div", "props": {"class": "flex-shrink-0",
-                                                   "style": {"width": "64px"}}, "content": [{
-                        "component": "VChip",
-                        "props": {
-                            "size": "x-small",
-                            "variant": "flat",
-                            "rounded": "pill",
-                            "color": "success" if all_ok else ("warning" if any_ok else "error"),
-                        },
-                        "text": "成功" if all_ok else ("部分失败" if any_ok else "失败")}]},
-                    {"component": "div", "props": {"class": "flex-shrink-0",
-                                                   "style": {"width": "176px"}}, "content": [{
-                        "component": "div",
-                        "props": {"class": "d-flex flex-column font-monospace",
-                                  "style": {"fontSize": "16px", "lineHeight": "1.4"}},
-                        "content": [
-                            {"component": "span",
-                             "props": {"class": "text-no-wrap" if index == len(group) - 1 else "text-no-wrap mb-1"},
-                             "text": row.app_id + ("," if index < len(group) - 1 else "")}
-                            for index, row in enumerate(group)
-                        ],
-                    }]},
-                    {"component": "div", "props": {"class": "flex-shrink-0 text-no-wrap font-monospace",
-                                                   "style": {"width": "148px", "fontSize": "16px",
-                                                             "lineHeight": "1.4"}},
-                     "text": group[-1].display_ip},
-                    {"component": "div", "props": {"style": {"width": "320px", "minWidth": "160px"}}, "content": [{
-                        "component": "div",
-                        "props": {"class": "d-flex flex-column"},
-                        "content": [{
-                            "component": "span",
-                            "props": {
-                                "class": f"{'text-success' if row.status else 'text-error'} "
-                                         f"{'text-no-wrap' if index == len(group) - 1 else 'text-no-wrap mb-1'}",
-                                "style": {"fontSize": "14px", "lineHeight": "1.4",
-                                          "whiteSpace": "normal", "overflowWrap": "anywhere"},
-                                "title": self._result_brief(row.result, 500),
-                            },
-                            "text": self._log_result_text(row.status, row.result),
-                        } for index, row in enumerate(group)],
-                    }]},
-                    {"component": "div", "props": {"class": "flex-shrink-0 text-no-wrap "
-                                                            "text-medium-emphasis",
-                                                   "style": {"width": "158px", "fontSize": "14px",
-                                                             "lineHeight": "1.4"}},
-                     "text": group[-1].UpdateTime.strftime('%Y-%m-%d %H:%M:%S')},
+                    {"component": "div", "props": {"style": {**wrap, "flex": width}}, "content": [cell]}
+                    for width, cell in zip(widths, cells)
                 ],
             }
+
+        def ip_change(row: UpdateLogDto) -> dict:
+            # 在地址之间提供自然的断行位置，不改变原始日志。
+            return {"component": "div", "props": {"class": "font-monospace", "style": wrap},
+                    "text": row.display_ip.replace(",", ", ")}
+
+        log_header = log_row([{"component": "span", "text": label} for label in columns], header=True)
+        update_log_trs = [
+            log_row([
+                {"component": "VChip",
+                 "props": {"size": "x-small", "variant": "flat", "rounded": "pill",
+                           "color": "success" if all_ok else ("warning" if any_ok else "error")},
+                 "text": "成功" if all_ok else ("部分失败" if any_ok else "失败")},
+                {"component": "div", "props": {"class": "font-monospace"},
+                 "content": [{"component": "div", "text": row.app_id} for row in group]},
+                ip_change(group[-1]),
+                {"component": "div", "content": [
+                    {"component": "div",
+                     "props": {"class": "text-success" if row.status else "text-error",
+                               "title": self._result_brief(row.result, 500)},
+                     "text": self._log_result_text(row.status, row.result)}
+                    for row in group
+                ]},
+                {"component": "span", "props": {"class": "text-medium-emphasis"},
+                 "text": group[-1].UpdateTime.strftime('%Y-%m-%d %H:%M:%S')},
+            ])
             for _, group in groups
             for all_ok, any_ok in [(
                 all(row.status for row in group),
@@ -891,7 +931,7 @@ class UpdateWeChatIp(_PluginBase):
         update_log_mobile = [
             {
                 "component": "div",
-                "props": {"class": "d-flex d-sm-none flex-column px-4 py-2",
+                "props": {"class": "d-flex d-md-none flex-column px-4 py-2",
                           "style": {"gap": "2px", "borderTop": "1px solid rgba(0, 0, 0, 0.08)"}},
                 "content": [
                     {"component": "div",
@@ -906,18 +946,10 @@ class UpdateWeChatIp(_PluginBase):
                                     "style": {"marginLeft": "auto", "fontSize": "12px"}},
                           "text": group[-1].UpdateTime.strftime('%Y-%m-%d %H:%M:%S')},
                      ]},
-                    {"component": "div",
-                     "props": {"class": "d-flex flex-wrap align-center", "style": {"gap": "8px"}},
-                     "content": [
-                         {"component": "span",
-                          "props": {"class": "text-no-wrap font-monospace",
-                                    "style": {"fontSize": "13px"}},
-                          "text": group[-1].display_ip},
-                         {"component": "span",
-                          "props": {"class": "font-monospace",
-                                    "style": {"fontSize": "13px"}},
-                          "text": "、".join(row.app_id for row in group)},
-                     ]},
+                    {"component": "div", "props": {"class": "font-monospace",
+                                                    "style": {**wrap, "fontSize": "13px"}},
+                     "text": "应用ID " + "、".join(row.app_id for row in group)},
+                    ip_change(group[-1]),
                     {"component": "div",
                      "props": {"class": "d-flex flex-column"},
                      "content": [{
@@ -944,27 +976,8 @@ class UpdateWeChatIp(_PluginBase):
                     "props": {"class": f"{display_class} text-center text-medium-emphasis py-8"},
                     "text": "暂无 IP 更新记录"}
 
-        update_log_trs = update_log_trs or [_empty_row("d-none d-sm-block")]
-        update_log_mobile = update_log_mobile or [_empty_row("d-block d-sm-none")]
-
-        log_header = {
-            "component": "div",
-            "props": {"class": "d-none d-sm-flex flex-wrap px-4 py-2 bg-grey-lighten-5 "
-                               "text-medium-emphasis",
-                      "style": {"gap": "12px", "rowGap": "4px", "fontSize": "13px"}},
-            "content": [
-                {"component": "div", "props": {"class": "flex-shrink-0", "style": {"width": "64px"}},
-                 "text": "状态"},
-                {"component": "div", "props": {"class": "flex-shrink-0", "style": {"width": "176px"}},
-                 "text": "应用ID"},
-                {"component": "div", "props": {"class": "flex-shrink-0", "style": {"width": "148px"}},
-                 "text": "更新IP"},
-                {"component": "div", "props": {"style": {"width": "320px", "minWidth": "160px"}},
-                 "text": "结果"},
-                {"component": "div", "props": {"class": "flex-shrink-0", "style": {"width": "158px"}},
-                 "text": "更新时间"},
-            ],
-        }
+        update_log_trs = update_log_trs or [_empty_row("d-none d-md-block")]
+        update_log_mobile = update_log_mobile or [_empty_row("d-block d-md-none")]
 
         party_name = self._party_name("未知")
         last_update = (
@@ -972,6 +985,21 @@ class UpdateWeChatIp(_PluginBase):
         )
 
         # ---------- 构建页面结构 ----------
+        login_url = f"/api/v1/plugin/{self.__class__.__name__}/login"
+        complete_url = f"/api/v1/plugin/{self.__class__.__name__}/login/complete"
+        login_card = [{
+            "component": "VCard",
+            "props": {"variant": "tonal", "rounded": "lg", "class": "mb-4"},
+            "content": [
+                {"component": "VCardTitle", "text": "企业微信登录"},
+                {"component": "VCardText", "content": [
+                    {"component": "span", "text": "点击登录后才生成二维码。"},
+                    {"component": "VBtn", "props": {"href": login_url, "target": "_self",
+                                                       "color": "primary", "class": "ml-4"},
+                     "text": "登录"}
+                ]}
+            ]
+        }]
         qr_card = []
         qr_url = getattr(self, '_qr_image_url', '')
         if qr_url:
@@ -991,7 +1019,10 @@ class UpdateWeChatIp(_PluginBase):
                                 "class": "mx-auto"
                             }},
                             {"component": "div", "props": {"class": "text-center text-medium-emphasis mt-2"},
-                             "text": "请使用企业微信扫码，二维码有效期有限。扫码后返回消息点击“扫码完成”。"}
+                             "text": "请使用企业微信扫码，二维码有效期有限。"},
+                            {"component": "VBtn", "props": {"href": complete_url, "target": "_self",
+                                                               "color": "success", "class": "d-block mx-auto mt-3"},
+                             "text": "扫码完成"}
                         ]}
                     ]
                 }]
@@ -1003,7 +1034,7 @@ class UpdateWeChatIp(_PluginBase):
                     {
                         "component": "VCol",
                         "props": {"cols": 12, "class": "pa-0"},
-                        "content": qr_card + [
+                        "content": (qr_card if qr_card else login_card) + [
                             {"component": "VCard",
                              "props": {"variant": "tonal", "rounded": "lg", "class": "mb-4"}, "content": [
                                 {"component": "VCardText",
