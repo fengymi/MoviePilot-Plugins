@@ -40,7 +40,7 @@ class UpdateWeChatIp(_PluginBase):
     # 插件图标
     plugin_icon = "Wecom_A.png"
     # 插件版本，必须和 package.v3.json 中保持一致
-    plugin_version = "2.1.4"
+    plugin_version = "2.1.5"
     # 作者信息
     plugin_author = "书小白,iamchq"
     author_url = "https://github.com/thshu/MoviePilot-Plugins"
@@ -1413,6 +1413,7 @@ class UpdateWeChatIp(_PluginBase):
         """登录失效提醒交由宿主路由：站内只在首次提醒，其它渠道按间隔重复。"""
         title = "企业微信登录状态失效"
         text = '企业微信登录状态失效，请发送 /update_wechat_ip 获取二维码重新登录'
+        logger.warning("Cookie 已失效，主动发送重新扫码通知")
         if first:
             # 不指定渠道：宿主按各渠道实例投递，NoticeMessage 事件的 channel 为空，
             # 聚合消息通知等第三方渠道插件也能收到
@@ -2083,7 +2084,7 @@ class UpdateWeChatIp(_PluginBase):
             return
         results = self._sync_ips(app_ids, target_ips)
         if not results:
-            logger.debug("各应用可信IP均无变化，跳过更新")
+            logger.info(f"本轮无需更新可信IP：应用={','.join(app_ids)}，IP={','.join(target_ips)}")
             return
         if all(row.status for row in results):
             self._last_resolved_ips = target_ips
