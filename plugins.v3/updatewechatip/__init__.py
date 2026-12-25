@@ -40,7 +40,7 @@ class UpdateWeChatIp(_PluginBase):
     # 插件图标
     plugin_icon = "Wecom_A.png"
     # 插件版本，必须和 package.v3.json 中保持一致
-    plugin_version = "2.1.5"
+    plugin_version = "2.1.7"
     # 作者信息
     plugin_author = "书小白,iamchq"
     author_url = "https://github.com/thshu/MoviePilot-Plugins"
@@ -980,6 +980,44 @@ class UpdateWeChatIp(_PluginBase):
         update_log_mobile = update_log_mobile or [_empty_row("d-block d-md-none")]
 
         party_name = self._party_name("未知")
+        whitelist_by_app = self._get_whitelist_ips_by_app()
+        current_ip_state = (
+            any(self._ip in ips for ips in whitelist_by_app.values())
+            if self._ip else None
+        )
+        whitelist_rows = []
+        for app_id, ips in whitelist_by_app.items():
+            chips = [
+                {"component": "VChip", "props": {
+                    "size": "small", "variant": "tonal",
+                    "color": "success" if ip == self._ip else "grey",
+                    "class": "ma-1",
+                }, "text": ip}
+                for ip in ips
+            ]
+            whitelist_rows.append({
+                "component": "div",
+                "props": {"class": "d-flex flex-wrap align-center mb-2", "style": {"gap": "4px"}},
+                "content": [
+                    {"component": "span", "props": {
+                        "class": "text-caption text-medium-emphasis mr-2",
+                        "style": {"minWidth": "150px"},
+                    }, "text": f"应用 {app_id}"},
+                    *chips,
+                ] if chips else [{"component": "span", "props": {"class": "text-medium-emphasis"},
+                                  "text": f"应用 {app_id}：暂无可信IP"}],
+            })
+        whitelist_card = [{
+            "component": "VCard",
+            "props": {"variant": "outlined", "rounded": "lg", "class": "mb-4"},
+            "content": [
+                {"component": "VCardTitle", "text": "企业微信可信IP"},
+                {"component": "VCardText", "props": {
+                    "style": {"maxHeight": "280px", "overflowY": "auto"}},
+                 "content": whitelist_rows or [{"component": "span", "props": {
+                     "class": "text-medium-emphasis"}, "text": "暂无可信IP数据"}]},
+            ],
+        }]
         last_update = (
             data_list[0].UpdateTime.strftime('%Y-%m-%d %H:%M') if data_list else "暂无记录"
         )
@@ -1034,7 +1072,7 @@ class UpdateWeChatIp(_PluginBase):
                     {
                         "component": "VCol",
                         "props": {"cols": 12, "class": "pa-0"},
-                        "content": (qr_card if qr_card else login_card) + [
+                        "content": (qr_card if qr_card else login_card) + whitelist_card + [
                             {"component": "VCard",
                              "props": {"variant": "tonal", "rounded": "lg", "class": "mb-4"}, "content": [
                                 {"component": "VCardText",
@@ -1049,8 +1087,18 @@ class UpdateWeChatIp(_PluginBase):
                                            "text": "已登录" if self._is_login else "登录失效"},
                                           {"component": "span", "props": {"class": "text-body-2"},
                                            "text": f"应用：{party_name}"},
-                                          {"component": "span", "props": {"class": "text-caption text-medium-emphasis"},
-                                           "text": f"当前 IP：{self._ip or '未获取'}"},
+                                          {"component": "VChip",
+                                           "props": {
+                                               "size": "small",
+                                               "variant": "tonal",
+                                               "color": "success" if current_ip_state is True else (
+                                                   "warning" if current_ip_state is False else "grey"),
+                                           },
+                                           "text": (
+                                               f"当前 IP：{self._ip or '未获取'}"
+                                               + ("（已在企微白名单）" if current_ip_state is True else
+                                                  "（未在企微白名单）" if current_ip_state is False else "")
+                                           )},
                                       ]},
                                      {"component": "span", "props": {"class": "text-caption text-medium-emphasis"},
                                       "text": f"最近更新：{last_update}"},
@@ -1249,6 +1297,32 @@ class UpdateWeChatIp(_PluginBase):
         first = items[0] if isinstance(items, list) and items else None
         name = first.get("name") if isinstance(first, dict) else None
         return str(name) if name else fallback
+
+    def _current_ip_whitelist_state(self) -> Optional[bool]:
+        """检查当前公网 IP 是否已经存在于任一配置应用的可信IP列表。"""
+        current_ip = str(self._ip or '').strip()
+        if not current_ip:
+            return None
+        try:
+            return any(current_ip in ips for ips in self._get_whitelist_ips_by_app().values())
+        except Exception as err:
+            logger.debug(f"读取当前IP白名单状态失败: {err}")
+            return None
+
+    def _get_whitelist_ips_by_app(self) -> Dict[str, List[str]]:
+        """读取所有配置应用的可信 IP，供详情页按应用分组展示。"""
+        result: Dict[str, List[str]] = {}
+        for app_id in self._app_ids():
+            try:
+                data = self._get_corp_app_v2(app_id)
+                app = data.get('app') if isinstance(data, dict) else None
+                whitelist = app.get('white_ip_list') if isinstance(app, dict) else None
+                ips = whitelist.get('ip') if isinstance(whitelist, dict) else []
+                result[app_id] = self._normalize_ips(ips or [])
+            except Exception as err:
+                logger.debug(f"读取应用 {app_id} 可信IP失败: {err}")
+                result[app_id] = []
+        return result
 
     def _notify_quiet(self, channel, userid, title: str, text: str) -> None:
         """发送通知；投递失败只记日志，不打断调用链。"""
