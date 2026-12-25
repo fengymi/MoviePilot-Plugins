@@ -40,7 +40,7 @@ class UpdateWeChatIp(_PluginBase):
     # 插件图标
     plugin_icon = "Wecom_A.png"
     # 插件版本，必须和 package.v3.json 中保持一致
-    plugin_version = "2.1.7"
+    plugin_version = "2.1.8"
     # 作者信息
     plugin_author = "书小白,iamchq"
     author_url = "https://github.com/thshu/MoviePilot-Plugins"
@@ -864,6 +864,17 @@ class UpdateWeChatIp(_PluginBase):
 
     def get_page(self) -> List[dict]:
         """返回详情页 JSON。"""
+        # 详情页打开时同步一次运行状态，避免仅因插件刚重载而显示旧的“登录失效/未获取IP”。
+        if not self._is_login and self._wwrtx_sid:
+            try:
+                self._party_cache()
+            except Exception as err:
+                logger.debug(f"详情页刷新登录状态失败: {err}")
+        if not self._ip:
+            try:
+                self._ip = self.get_ip_from_url()
+            except Exception as err:
+                logger.debug(f"详情页刷新公网IP失败: {err}")
         # ---------- 获取并排序更新日志 ----------
         raw_data = self.get_data(self._UpdateLogKey) or []
         update_log: List[UpdateLogDto] = [UpdateLogDto.from_dict(i) for i in raw_data]
