@@ -40,7 +40,7 @@ class UpdateWeChatIp(_PluginBase):
     # 插件图标
     plugin_icon = "Wecom_A.png"
     # 插件版本，必须和 package.v3.json 中保持一致
-    plugin_version = "2.1.8"
+    plugin_version = "2.1.9"
     # 作者信息
     plugin_author = "书小白,iamchq"
     author_url = "https://github.com/thshu/MoviePilot-Plugins"
@@ -2149,6 +2149,7 @@ class UpdateWeChatIp(_PluginBase):
             logger.debug(f"登录状态仍未恢复，{self._fail_backoff_minutes} 分钟后重试")
             return
         self._party_cache()
+        logger.info(f"当前企业微信登录状态：{'已登录' if self._is_login else '未登录'}")
         if not self._is_login:
             notify, first = self._record_fail()
             logger.error(f"未登录（登录已失效，请重新扫码），累计失败 {self._fail_state().get('count')} 次")
