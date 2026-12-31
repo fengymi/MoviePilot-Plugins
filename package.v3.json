@@ -3,13 +3,14 @@
     "name": "动态企微可信IP",
     "description": "修改企业微信应用可信IP，支持多域名解析、覆盖追加滚动更新和 old -> new 变更记录",
     "labels": "消息通知,企业微信",
-    "version": "2.1.9",
+    "version": "2.1.10",
     "icon": "Wecom_A.png",
     "author": "fengymi,书小白,iamchq",
     "level": 2,
     "system_version": ">=3.2.9",
     "release": true,
     "history": {
+      "v2.1.10": "登录失效和 IP 更新通知使用插件消息类型，提醒提交失败时不记录为已发送。",
       "v2.1.9": "每轮检测日志增加当前企业微信登录状态。",
       "v2.1.8": "详情页加载时校验已保存登录态并刷新公网IP，修复登录状态和当前IP显示不准确。",
       "v2.1.7": "详情页按应用分组显示全部企业微信可信IP，当前IP已登记时对应地址使用绿色标识并自动换行。",
@@ -24,6 +25,34 @@
       "v2.0.2": "多应用逐个校验可信 IP；二维码投递回到宿主统一原图协议，客户端抓图渠道补地址兜底；登录链路补网络会话与 auth_code 护栏",
       "v2.0.1": "登录二维码统一使用宿主原图通知接口，不再按渠道区分图片协议，上传和不支持时的提示由宿主处理；需使用包含统一媒体协议的后端",
       "v2.0.0": "V3 独立大版本：迁移至 app.sdk，不再维护 V2 兼容；企业微信渠道改用原生图片发送登录二维码，图片按实际编码声明类型且不落盘，微信端可长按识别"
+    }
+  },
+  "IkuaiRouterBackup": {
+    "name": "爱快时光机",
+    "description": "爱快路由配置备份与实时监控",
+    "labels": "路由器,备份",
+    "icon": "https://raw.githubusercontent.com/xijin285/MoviePilot-Plugins/refs/heads/main/icons/ikuai.png",
+    "author": "xijin285",
+    "level": 1,
+    "system_version": ">=3.2.9",
+    "release": true,
+    "version": "3.1.1",
+    "history": {
+      "v3.1.1": "保存 Vue 配置时校验 Cron 并刷新宿主定时任务，保留独立的监控和立即备份任务。"
+    }
+  },
+  "OpenWrtBackup": {
+    "name": "OpenWrt路由助手",
+    "description": "OpenWrt 路由器配置备份，支持本地、MoviePilot 多存储和 WebDAV，提供状态监控和消息交互。",
+    "labels": "路由器,备份",
+    "icon": "https://raw.githubusercontent.com/xijin285/MoviePilot-Plugins/refs/heads/main/icons/openwrt.png",
+    "author": "xijin285",
+    "level": 1,
+    "system_version": ">=3.2.9",
+    "release": true,
+    "version": "2.0.0",
+    "history": {
+      "v2.0.0": "迁移到 MoviePilot V3，支持同时备份到本地、多个 MoviePilot 存储实例和 WebDAV，各目标独立设置目录和保留份数。"
     }
   }
 }

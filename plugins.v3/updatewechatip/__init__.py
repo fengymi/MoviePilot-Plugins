@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from requests import RequestException, Response as RequestsResponse
 
 from app.schemas.notification import ChannelCapability, ChannelCapabilityManager
-from app.schemas.types import EventType, ModuleType, NotificationChannel
+from app.schemas.types import EventType, MessageType, NotificationChannel
 from app.sdk.config import settings
 from app.sdk.network import RequestUtils
 from app.sdk.events import eventmanager, Event
@@ -40,9 +40,9 @@ class UpdateWeChatIp(_PluginBase):
     # 插件图标
     plugin_icon = "Wecom_A.png"
     # 插件版本，必须和 package.v3.json 中保持一致
-    plugin_version = "2.1.9"
+    plugin_version = "2.1.10"
     # 作者信息
-    plugin_author = "书小白,iamchq"
+    plugin_author = "fengymi,书小白,iamchq"
     author_url = "https://github.com/thshu/MoviePilot-Plugins"
     # 配置项前缀，建议保持唯一，避免与其他插件冲突
     plugin_config_prefix = "UpdateWeChatIp_"
@@ -97,8 +97,6 @@ class UpdateWeChatIp(_PluginBase):
     # 降频后的重试与提醒间隔（分钟）
     _fail_backoff_minutes = 30
     _fail_state_key = 'FailState'
-    # 不维护渠道名单，只排除站内：站内仅在首次提醒，其余渠道按间隔重复
-    _notify_silent_channels = ('Web', 'WebAgent')
 
     # 内置 IPv4 查询地址（均为实测可用接口，已移除失效域名）
     _default_ip_urls = ["https://myip.ipip.net", "https://ddns.oray.com/checkip",
@@ -1274,6 +1272,7 @@ class UpdateWeChatIp(_PluginBase):
         """拉取企业信息并刷新登录状态。"""
         logger.info("开始获取企业信息,判断是否登录成功")
         if not self._wwrtx_sid:
+            self._is_login = False
             return False
         url = "https://work.weixin.qq.com/wework_admin/contacts/party/cache"
         params = {
@@ -1477,11 +1476,10 @@ class UpdateWeChatIp(_PluginBase):
             return False
         return (datetime.now() - last).total_seconds() < self._fail_backoff_minutes * 60
 
-    def _record_fail(self) -> Tuple[bool, bool]:
-        """记录一次登录失效，返回（是否需要提醒, 是否首次失败）。"""
+    def _record_fail(self) -> bool:
+        """记录一次登录失效，返回是否需要提醒。"""
         state = self._fail_state()
         now = datetime.now()
-        first = int(state.get('count', 0)) == 0
         state['count'] = int(state.get('count', 0)) + 1
         state['last_try'] = now.isoformat()
         try:
@@ -1489,45 +1487,26 @@ class UpdateWeChatIp(_PluginBase):
         except ValueError:
             last_notify = None
         notify = last_notify is None or (now - last_notify).total_seconds() >= self._fail_backoff_minutes * 60
-        if notify:
-            state['last_notify'] = now.isoformat()
         self.save_data(self._fail_state_key, state)
-        return notify, first
+        return notify
 
-    def _notify_login_invalid(self, first: bool):
-        """登录失效提醒交由宿主路由：站内只在首次提醒，其它渠道按间隔重复。"""
-        title = "企业微信登录状态失效"
-        text = '企业微信登录状态失效，请发送 /update_wechat_ip 获取二维码重新登录'
-        logger.warning("Cookie 已失效，主动发送重新扫码通知")
-        if first:
-            # 不指定渠道：宿主按各渠道实例投递，NoticeMessage 事件的 channel 为空，
-            # 聚合消息通知等第三方渠道插件也能收到
-            try:
-                self.post_message(title=title, text=text)
-            except Exception as e:
-                logger.debug(f"首次登录失效提醒失败: {e}")
-            return
-        for channel in self._enabled_notify_channels():
-            try:
-                self.post_message(channel=channel, title=title, text=text)
-            except Exception as e:
-                logger.debug(f"{channel.name} 渠道提醒失败: {e}")
-
-    def _enabled_notify_channels(self) -> List[NotificationChannel]:
-        """列出宿主已配置的通知渠道，读取失败时退回全部渠道。"""
-        channels: List[NotificationChannel] = []
+    def _send_plugin_notice(self, title: str, text: str) -> bool:
+        """主动通知统一交给宿主的插件消息路由，交互回复仍沿用原渠道。"""
         try:
-            manager = self.chain.modulemanager
-            for module in manager.get_running_type_modules(ModuleType.Notification):
-                if not module.get_configs():
-                    continue
-                channel = module.get_subtype()
-                if isinstance(channel, NotificationChannel) and channel not in channels:
-                    channels.append(channel)
+            self.post_message(mtype=MessageType.Plugin, title=title, text=text)
+            return True
         except Exception as err:
-            logger.debug(f"读取已启用通知渠道失败，按全部渠道提醒: {err}")
-            return [c for c in NotificationChannel if c.name not in self._notify_silent_channels]
-        return [c for c in channels if c.name not in self._notify_silent_channels]
+            logger.error(f"{title}通知发送失败: {err}")
+            return False
+
+    def _notify_login_invalid(self):
+        """仅在通知提交成功后记录提醒时间。"""
+        logger.warning("Cookie 已失效，主动发送重新扫码通知")
+        if self._send_plugin_notice("企业微信登录状态失效",
+                                    "企业微信登录状态失效，请发送 /update_wechat_ip 获取二维码重新登录"):
+            state = self._fail_state()
+            state["last_notify"] = datetime.now().isoformat()
+            self.save_data(self._fail_state_key, state)
 
     def _clear_fail(self):
         """登录恢复正常后清除失败计数。"""
@@ -2129,7 +2108,7 @@ class UpdateWeChatIp(_PluginBase):
         else:
             text = (f"IP更新部分失败，最新IP为：{display_ip}；成功 {len(results) - len(failed)} 个，"
                     f"失败 {len(failed)} 个（{'、'.join(row.app_id for row in failed[:3])}）")
-        self.post_message(title='企业微信IP更新', text=text)
+        self._send_plugin_notice('企业微信IP更新', text)
 
     def _run_check_safe(self):
         """Timer 线程里安全执行 check()，避免异常导致线程静默退出。"""
@@ -2151,10 +2130,10 @@ class UpdateWeChatIp(_PluginBase):
         self._party_cache()
         logger.info(f"当前企业微信登录状态：{'已登录' if self._is_login else '未登录'}")
         if not self._is_login:
-            notify, first = self._record_fail()
+            notify = self._record_fail()
             logger.error(f"未登录（登录已失效，请重新扫码），累计失败 {self._fail_state().get('count')} 次")
             if notify:
-                self._notify_login_invalid(first)
+                self._notify_login_invalid()
             return
         self._clear_fail()
         public_ip = self.get_ip_from_url()
