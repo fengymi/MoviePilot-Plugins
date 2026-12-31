@@ -36,9 +36,9 @@ class OpenWrtBackup(_PluginBase):
     # 插件版本
     plugin_version = "2.0.0"
     # 插件作者
-    plugin_author = "xijin285"
+    plugin_author = "fengymi"
     # 作者主页
-    author_url = "https://github.com/xijin285"
+    author_url = "https://github.com/fengymi"
     # 插件配置项ID前缀
     plugin_config_prefix = "openwrt_backup_"
     # 加载顺序

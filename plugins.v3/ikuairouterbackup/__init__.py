@@ -43,9 +43,9 @@ class IkuaiRouterBackup(_PluginBase):
     # 插件版本
     plugin_version = "3.1.1"
     # 插件作者
-    plugin_author = "xijin285"
+    plugin_author = "fengymi"
     # 作者主页
-    author_url = "https://github.com/xijin285"
+    author_url = "https://github.com/fengymi"
     # 插件配置项ID前缀
     plugin_config_prefix = "ikuai_backup_"
     # 加载顺序
