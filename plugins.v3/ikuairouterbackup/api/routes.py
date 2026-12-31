@@ -70,6 +70,13 @@ def get_api_routes(plugin_instance) -> List[Dict[str, Any]]:
         },
         # ---------- Vue 前端接口 ----------
         {
+            "path": "/schedule_preview",
+            "endpoint": api_handler.preview_schedule,
+            "methods": ["GET"],
+            "auth": "bear",
+            "summary": "校验执行周期并预览下次备份时间"
+        },
+        {
             "path": "/config",
             "endpoint": api_handler.get_config,
             "methods": ["GET"],

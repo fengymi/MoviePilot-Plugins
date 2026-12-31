@@ -70,8 +70,8 @@
       </div>
       <div class="ikuai-cfg-form-grid">
         <div class="ikuai-cfg-form-item">
-          <v-text-field v-model="config.cron" label="定时备份（cron 表达式）" placeholder="0 3 * * *" density="compact" variant="outlined" hide-details="auto" class="ikuai-cfg-input" />
-          <div class="ikuai-cfg-hint">五位 cron，如 0 3 * * * 表示每天凌晨 3 点备份</div>
+          <VCronField v-model="config.cron" label="执行周期" prepend-inner-icon="mdi-clock-outline" placeholder="0 3 * * *" density="compact" variant="outlined" hide-details="auto" class="ikuai-cfg-input" />
+          <div class="ikuai-cfg-hint">{{ scheduleHint }}</div>
         </div>
         <div class="ikuai-cfg-form-item">
           <v-text-field v-model.number="config.retry_count" type="number" min="0" max="10" label="重试次数" density="compact" variant="outlined" hide-details="auto" class="ikuai-cfg-input" />
@@ -392,13 +392,13 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 
 const props = defineProps({
   initialConfig: { type: Object, default: () => ({}) },
   api: { type: Object, default: () => ({}) },
 })
-const emit = defineEmits(['close', 'switch'])
+const emit = defineEmits(['close', 'switch', 'save'])
 
 const PLUGIN_ID = 'IkuaiRouterBackup'
 
@@ -525,6 +525,30 @@ const runTest = async () => {
   }
 }
 
+const cron = computed(() => String(config.cron || '').trim().replace(/\s+/g, ' '))
+const scheduleHint = ref('')
+const preview = value => props.api.get(`plugin/${PLUGIN_ID}/schedule_preview`, { params: { cron: value } })
+
+watch([cron, () => config.enabled], ([value, enabled], _, cleanup) => {
+  if (!enabled || !value) {
+    scheduleHint.value = enabled ? '执行周期为空，定时备份已关闭' : '启用插件后按此周期备份'
+    return
+  }
+  scheduleHint.value = '正在计算下次备份时间…'
+  let active = true
+  const timer = setTimeout(async () => {
+    try {
+      const result = await preview(value)
+      if (active) scheduleHint.value = result?.ok
+        ? `预计下次备份 ${result.next_run}（${result.timezone}）`
+        : result?.error || '无法预览执行周期'
+    } catch {
+      if (active) scheduleHint.value = '无法预览执行周期'
+    }
+  }, 350)
+  cleanup(() => { active = false; clearTimeout(timer) })
+}, { immediate: true })
+
 const save = async () => {
   if (config.enabled && !String(config.ikuai_url || '').trim()) {
     showMessage('启用插件前请先填写爱快路由器地址', 'error')
@@ -532,33 +556,26 @@ const save = async () => {
   }
   saving.value = true
   try {
-    const result = await props.api.post(`plugin/${PLUGIN_ID}/config`, { ...config })
-    if (result?.success === false) {
-      showMessage(result?.msg || '保存失败', 'error')
-    } else {
-      showMessage(result?.msg || '配置保存成功', 'success')
-      loadConfig()
+    const { mp_storages, ...payload } = config
+    payload.cron = cron.value
+    if (payload.cron) {
+      const result = await preview(payload.cron)
+      if (!result?.ok) {
+        showMessage(result?.error || '无法校验执行周期', 'error')
+        return
+      }
+      if (payload.cron !== cron.value) return
     }
+    for (const key of ['ikuai_password', 'webdav_password']) {
+      if (!String(payload[key] || '').trim()) payload[key] = props.initialConfig[key] || ''
+    }
+    // 使用宿主标准保存流程，统一初始化插件并重新注册定时服务。
+    emit('save', payload)
   } catch (e) {
-    showMessage(e?.response?.data?.detail || '保存失败', 'error')
+    showMessage(e?.response?.data?.detail || '执行周期校验失败', 'error')
   } finally {
     saving.value = false
   }
-}
-
-const loadConfig = async () => {
-  try {
-    const data = await props.api.get(`plugin/${PLUGIN_ID}/config`)
-    if (data) {
-      // 不覆盖正在输入的密码字段
-      const pwd = config.ikuai_password
-      const wdavPwd = config.webdav_password
-      Object.assign(config, data)
-      config.ikuai_password = pwd
-      config.webdav_password = wdavPwd
-      ensureTargets()
-    }
-  } catch (e) { /* 静默 */ }
 }
 
 // ============ 目录选择器 ============
@@ -620,9 +637,7 @@ const chooseCurrent = () => {
   dirPicker.show = false
 }
 
-onMounted(() => {
-  loadConfig()
-})
+ensureTargets()
 </script>
 
 <style scoped>

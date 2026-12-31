@@ -1,7 +1,7 @@
 import { importShared } from './__federation_fn_import-054b33c3.js';
 import { _ as _export_sfc } from './_plugin-vue_export-helper-c4c0bc37.js';
 
-const AppPage_vue_vue_type_style_index_0_scoped_0e1da580_lang = '';
+const AppPage_vue_vue_type_style_index_0_scoped_e9134184_lang = '';
 
 const {createTextVNode:_createTextVNode,resolveComponent:_resolveComponent,withCtx:_withCtx,createVNode:_createVNode,createElementVNode:_createElementVNode,toDisplayString:_toDisplayString,openBlock:_openBlock,createBlock:_createBlock,createCommentVNode:_createCommentVNode,mergeProps:_mergeProps,renderList:_renderList,Fragment:_Fragment,createElementBlock:_createElementBlock,unref:_unref,normalizeStyle:_normalizeStyle,normalizeClass:_normalizeClass,withModifiers:_withModifiers} = await importShared('vue');
 
@@ -1175,11 +1175,10 @@ return (_ctx, _cache) => {
         color: "primary",
         size: "28"
       }, {
-        default: _withCtx(() => _cache[11] || (_cache[11] = [
-          _createTextVNode("mdi-router-network")
-        ])),
-        _: 1,
-        __: [11]
+        default: _withCtx(() => [...(_cache[11] || (_cache[11] = [
+          _createTextVNode("mdi-router-network", -1)
+        ]))]),
+        _: 1
       }),
       _cache[16] || (_cache[16] = _createElementVNode("span", { class: "text-h5 font-weight-bold" }, "爱快路由", -1)),
       _createVNode(_component_v_chip, {
@@ -1215,11 +1214,10 @@ return (_ctx, _cache) => {
             "prepend-icon": "mdi-pause-circle-outline",
             onClick: togglePause
           }, {
-            default: _withCtx(() => _cache[12] || (_cache[12] = [
-              _createTextVNode(" 已暂停 ")
-            ])),
-            _: 1,
-            __: [12]
+            default: _withCtx(() => [...(_cache[12] || (_cache[12] = [
+              _createTextVNode(" 已暂停 ", -1)
+            ]))]),
+            _: 1
           }))
         : _createCommentVNode("", true),
       _createVNode(_component_v_select, {
@@ -1267,8 +1265,8 @@ return (_ctx, _cache) => {
                 default: _withCtx(() => [
                   _createTextVNode(" 已隐藏 " + _toDisplayString(hiddenSections.value.length), 1)
                 ]),
-                _: 2
-              }, 1040)
+                _: 1
+              }, 16)
             ]),
             default: _withCtx(() => [
               _createVNode(_component_v_list, { density: "compact" }, {
@@ -1280,11 +1278,10 @@ return (_ctx, _cache) => {
                     }, {
                       prepend: _withCtx(() => [
                         _createVNode(_component_v_icon, { size: "16" }, {
-                          default: _withCtx(() => _cache[13] || (_cache[13] = [
-                            _createTextVNode("mdi-eye-outline")
-                          ])),
-                          _: 1,
-                          __: [13]
+                          default: _withCtx(() => [...(_cache[13] || (_cache[13] = [
+                            _createTextVNode("mdi-eye-outline", -1)
+                          ]))]),
+                          _: 1
                         })
                       ]),
                       default: _withCtx(() => [
@@ -1317,16 +1314,14 @@ return (_ctx, _cache) => {
             size: "16",
             class: "mr-1"
           }, {
-            default: _withCtx(() => _cache[14] || (_cache[14] = [
-              _createTextVNode("mdi-refresh")
-            ])),
-            _: 1,
-            __: [14]
+            default: _withCtx(() => [...(_cache[14] || (_cache[14] = [
+              _createTextVNode("mdi-refresh", -1)
+            ]))]),
+            _: 1
           }),
-          _cache[15] || (_cache[15] = _createTextVNode(" 刷新 "))
+          _cache[15] || (_cache[15] = _createTextVNode(" 刷新 ", -1))
         ]),
-        _: 1,
-        __: [15]
+        _: 1
       }, 8, ["loading"])
     ]),
     (!status.ok)
@@ -1366,22 +1361,20 @@ return (_ctx, _cache) => {
                       onDragstart: $event => (onDragStart(sec.index, $event)),
                       onDragend: onDragEnd
                     }, {
-                      default: _withCtx(() => _cache[17] || (_cache[17] = [
-                        _createTextVNode("mdi-drag-vertical")
-                      ])),
-                      _: 2,
-                      __: [17]
-                    }, 1032, ["onDragstart"]),
+                      default: _withCtx(() => [...(_cache[17] || (_cache[17] = [
+                        _createTextVNode("mdi-drag-vertical", -1)
+                      ]))]),
+                      _: 1
+                    }, 8, ["onDragstart"]),
                     _createVNode(_component_v_icon, {
                       color: "info",
                       size: "22",
                       class: "mr-1"
                     }, {
-                      default: _withCtx(() => _cache[18] || (_cache[18] = [
-                        _createTextVNode("mdi-router-wireless")
-                      ])),
-                      _: 1,
-                      __: [18]
+                      default: _withCtx(() => [...(_cache[18] || (_cache[18] = [
+                        _createTextVNode("mdi-router-wireless", -1)
+                      ]))]),
+                      _: 1
                     }),
                     _cache[19] || (_cache[19] = _createElementVNode("span", null, "路由概况", -1)),
                     (status.hostname)
@@ -1406,8 +1399,7 @@ return (_ctx, _cache) => {
                       onHide: toggleHidden
                     }, null, 8, ["index"])
                   ]),
-                  _: 2,
-                  __: [19]
+                  _: 2
                 }, 1024),
                 _createVNode(_component_v_card_text, { class: "pt-1" }, {
                   default: _withCtx(() => [
@@ -1510,22 +1502,20 @@ return (_ctx, _cache) => {
                         onDragstart: $event => (onDragStart(sec.index, $event)),
                         onDragend: onDragEnd
                       }, {
-                        default: _withCtx(() => _cache[28] || (_cache[28] = [
-                          _createTextVNode("mdi-drag-vertical")
-                        ])),
-                        _: 2,
-                        __: [28]
-                      }, 1032, ["onDragstart"]),
+                        default: _withCtx(() => [...(_cache[28] || (_cache[28] = [
+                          _createTextVNode("mdi-drag-vertical", -1)
+                        ]))]),
+                        _: 1
+                      }, 8, ["onDragstart"]),
                       _createVNode(_component_v_icon, {
                         color: "primary",
                         size: "22",
                         class: "mr-1"
                       }, {
-                        default: _withCtx(() => _cache[29] || (_cache[29] = [
-                          _createTextVNode("mdi-lan")
-                        ])),
-                        _: 1,
-                        __: [29]
+                        default: _withCtx(() => [...(_cache[29] || (_cache[29] = [
+                          _createTextVNode("mdi-lan", -1)
+                        ]))]),
+                        _: 1
                       }),
                       _cache[30] || (_cache[30] = _createElementVNode("span", null, "线路监控", -1)),
                       _createVNode(_component_v_spacer),
@@ -1536,8 +1526,7 @@ return (_ctx, _cache) => {
                         onHide: toggleHidden
                       }, null, 8, ["index"])
                     ]),
-                    _: 2,
-                    __: [30,31]
+                    _: 2
                   }, 1024),
                   _createVNode(_component_v_card_text, { class: "pt-0" }, {
                     default: _withCtx(() => [
@@ -1590,8 +1579,7 @@ return (_ctx, _cache) => {
                             }), 128))
                           ])
                         ]),
-                        _: 1,
-                        __: [32]
+                        _: 1
                       })
                     ]),
                     _: 1
@@ -1618,22 +1606,20 @@ return (_ctx, _cache) => {
                           onDragstart: $event => (onDragStart(sec.index, $event)),
                           onDragend: onDragEnd
                         }, {
-                          default: _withCtx(() => _cache[33] || (_cache[33] = [
-                            _createTextVNode("mdi-drag-vertical")
-                          ])),
-                          _: 2,
-                          __: [33]
-                        }, 1032, ["onDragstart"]),
+                          default: _withCtx(() => [...(_cache[33] || (_cache[33] = [
+                            _createTextVNode("mdi-drag-vertical", -1)
+                          ]))]),
+                          _: 1
+                        }, 8, ["onDragstart"]),
                         _createVNode(_component_v_icon, {
                           color: "primary",
                           size: "22",
                           class: "mr-1"
                         }, {
-                          default: _withCtx(() => _cache[34] || (_cache[34] = [
-                            _createTextVNode("mdi-monitor-dashboard")
-                          ])),
-                          _: 1,
-                          __: [34]
+                          default: _withCtx(() => [...(_cache[34] || (_cache[34] = [
+                            _createTextVNode("mdi-monitor-dashboard", -1)
+                          ]))]),
+                          _: 1
                         }),
                         _cache[35] || (_cache[35] = _createElementVNode("span", null, "实时监控", -1)),
                         _createVNode(_component_v_spacer),
@@ -1668,8 +1654,7 @@ return (_ctx, _cache) => {
                           onHide: toggleHidden
                         }, null, 8, ["index"])
                       ]),
-                      _: 2,
-                      __: [35]
+                      _: 2
                     }, 1024),
                     _createVNode(_component_v_card_text, null, {
                       default: _withCtx(() => [
@@ -1773,11 +1758,10 @@ return (_ctx, _cache) => {
                                           variant: "outlined",
                                           filter: ""
                                         }, {
-                                          default: _withCtx(() => _cache[39] || (_cache[39] = [
-                                            _createTextVNode("流量 Top20")
-                                          ])),
-                                          _: 1,
-                                          __: [39]
+                                          default: _withCtx(() => [...(_cache[39] || (_cache[39] = [
+                                            _createTextVNode("流量 Top20", -1)
+                                          ]))]),
+                                          _: 1
                                         }),
                                         _createVNode(_component_v_chip, {
                                           size: "small",
@@ -1785,11 +1769,10 @@ return (_ctx, _cache) => {
                                           variant: "outlined",
                                           filter: ""
                                         }, {
-                                          default: _withCtx(() => _cache[40] || (_cache[40] = [
-                                            _createTextVNode("连接数 Top20")
-                                          ])),
-                                          _: 1,
-                                          __: [40]
+                                          default: _withCtx(() => [...(_cache[40] || (_cache[40] = [
+                                            _createTextVNode("连接数 Top20", -1)
+                                          ]))]),
+                                          _: 1
                                         })
                                       ]),
                                       _: 1
@@ -1801,11 +1784,10 @@ return (_ctx, _cache) => {
                                       "prepend-icon": "mdi-download",
                                       onClick: exportTopflow
                                     }, {
-                                      default: _withCtx(() => _cache[41] || (_cache[41] = [
-                                        _createTextVNode("CSV")
-                                      ])),
-                                      _: 1,
-                                      __: [41]
+                                      default: _withCtx(() => [...(_cache[41] || (_cache[41] = [
+                                        _createTextVNode("CSV", -1)
+                                      ]))]),
+                                      _: 1
                                     })
                                   ]),
                                   (rankRows.value.length)
@@ -1847,11 +1829,10 @@ return (_ctx, _cache) => {
                                         "prepend-icon": "mdi-download",
                                         onClick: exportApptop
                                       }, {
-                                        default: _withCtx(() => _cache[42] || (_cache[42] = [
-                                          _createTextVNode("CSV")
-                                        ])),
-                                        _: 1,
-                                        __: [42]
+                                        default: _withCtx(() => [...(_cache[42] || (_cache[42] = [
+                                          _createTextVNode("CSV", -1)
+                                        ]))]),
+                                        _: 1
                                       })
                                     ]),
                                     (appRows.value.length)
@@ -2037,11 +2018,10 @@ return (_ctx, _cache) => {
                                                 "prepend-icon": "mdi-download",
                                                 onClick: exportDevices4
                                               }, {
-                                                default: _withCtx(() => _cache[47] || (_cache[47] = [
-                                                  _createTextVNode("CSV")
-                                                ])),
-                                                _: 1,
-                                                __: [47]
+                                                default: _withCtx(() => [...(_cache[47] || (_cache[47] = [
+                                                  _createTextVNode("CSV", -1)
+                                                ]))]),
+                                                _: 1
                                               }),
                                               _createVNode(_component_v_btn, {
                                                 size: "small",
@@ -2054,16 +2034,14 @@ return (_ctx, _cache) => {
                                                     size: "16",
                                                     class: "mr-1"
                                                   }, {
-                                                    default: _withCtx(() => _cache[48] || (_cache[48] = [
-                                                      _createTextVNode("mdi-refresh")
-                                                    ])),
-                                                    _: 1,
-                                                    __: [48]
+                                                    default: _withCtx(() => [...(_cache[48] || (_cache[48] = [
+                                                      _createTextVNode("mdi-refresh", -1)
+                                                    ]))]),
+                                                    _: 1
                                                   }),
-                                                  _cache[49] || (_cache[49] = _createTextVNode("刷新 "))
+                                                  _cache[49] || (_cache[49] = _createTextVNode("刷新 ", -1))
                                                 ]),
-                                                _: 1,
-                                                __: [49]
+                                                _: 1
                                               }, 8, ["loading"])
                                             ]),
                                             (devicesError.value)
@@ -2101,11 +2079,10 @@ return (_ctx, _cache) => {
                                                             class: "mr-1",
                                                             color: "primary"
                                                           }, {
-                                                            default: _withCtx(() => _cache[50] || (_cache[50] = [
-                                                              _createTextVNode("mdi-laptop")
-                                                            ])),
-                                                            _: 1,
-                                                            __: [50]
+                                                            default: _withCtx(() => [...(_cache[50] || (_cache[50] = [
+                                                              _createTextVNode("mdi-laptop", -1)
+                                                            ]))]),
+                                                            _: 1
                                                           }),
                                                           _createTextVNode(" " + _toDisplayString(d.hostname || d.username || '未知设备'), 1)
                                                         ], 8, _hoisted_101),
@@ -2150,11 +2127,10 @@ return (_ctx, _cache) => {
                                                   "prepend-icon": "mdi-download",
                                                   onClick: exportDevices6
                                                 }, {
-                                                  default: _withCtx(() => _cache[52] || (_cache[52] = [
-                                                    _createTextVNode("CSV")
-                                                  ])),
-                                                  _: 1,
-                                                  __: [52]
+                                                  default: _withCtx(() => [...(_cache[52] || (_cache[52] = [
+                                                    _createTextVNode("CSV", -1)
+                                                  ]))]),
+                                                  _: 1
                                                 })
                                               ]),
                                               (devices6.value.length)
@@ -2180,11 +2156,10 @@ return (_ctx, _cache) => {
                                                             class: "mr-1",
                                                             color: "primary"
                                                           }, {
-                                                            default: _withCtx(() => _cache[53] || (_cache[53] = [
-                                                              _createTextVNode("mdi-laptop")
-                                                            ])),
-                                                            _: 1,
-                                                            __: [53]
+                                                            default: _withCtx(() => [...(_cache[53] || (_cache[53] = [
+                                                              _createTextVNode("mdi-laptop", -1)
+                                                            ]))]),
+                                                            _: 1
                                                           }),
                                                           _createTextVNode(" " + _toDisplayString(d.hostname || '未知设备'), 1)
                                                         ], 8, _hoisted_109),
@@ -2215,11 +2190,10 @@ return (_ctx, _cache) => {
                                                               class: "mr-1",
                                                               color: "primary"
                                                             }, {
-                                                              default: _withCtx(() => _cache[55] || (_cache[55] = [
-                                                                _createTextVNode("mdi-cctv")
-                                                              ])),
-                                                              _: 1,
-                                                              __: [55]
+                                                              default: _withCtx(() => [...(_cache[55] || (_cache[55] = [
+                                                                _createTextVNode("mdi-cctv", -1)
+                                                              ]))]),
+                                                              _: 1
                                                             }),
                                                             _createTextVNode(" " + _toDisplayString(c.name || c.hostname || c.ip || '摄像头'), 1)
                                                           ]),
@@ -2272,11 +2246,10 @@ return (_ctx, _cache) => {
                                                       "prepend-icon": "mdi-download",
                                                       onClick: exportDhcp
                                                     }, {
-                                                      default: _withCtx(() => _cache[57] || (_cache[57] = [
-                                                        _createTextVNode("CSV")
-                                                      ])),
-                                                      _: 1,
-                                                      __: [57]
+                                                      default: _withCtx(() => [...(_cache[57] || (_cache[57] = [
+                                                        _createTextVNode("CSV", -1)
+                                                      ]))]),
+                                                      _: 1
                                                     })
                                                   ]),
                                                   (dhcpLeases.value.length)
@@ -2304,11 +2277,10 @@ return (_ctx, _cache) => {
                                                                 class: "mr-1",
                                                                 color: "primary"
                                                               }, {
-                                                                default: _withCtx(() => _cache[58] || (_cache[58] = [
-                                                                  _createTextVNode("mdi-ticket-confirmation-outline")
-                                                                ])),
-                                                                _: 1,
-                                                                __: [58]
+                                                                default: _withCtx(() => [...(_cache[58] || (_cache[58] = [
+                                                                  _createTextVNode("mdi-ticket-confirmation-outline", -1)
+                                                                ]))]),
+                                                                _: 1
                                                               }),
                                                               _createTextVNode(" " + _toDisplayString(d.comment || d.hostname || '未知终端'), 1)
                                                             ], 8, _hoisted_120),
@@ -2355,11 +2327,10 @@ return (_ctx, _cache) => {
                                                         "prepend-icon": "mdi-download",
                                                         onClick: exportBlacklist
                                                       }, {
-                                                        default: _withCtx(() => _cache[60] || (_cache[60] = [
-                                                          _createTextVNode("CSV")
-                                                        ])),
-                                                        _: 1,
-                                                        __: [60]
+                                                        default: _withCtx(() => [...(_cache[60] || (_cache[60] = [
+                                                          _createTextVNode("CSV", -1)
+                                                        ]))]),
+                                                        _: 1
                                                       })
                                                     ]),
                                                     (blacklistItems.value.length)
@@ -2535,11 +2506,10 @@ return (_ctx, _cache) => {
                                                             "prepend-icon": "mdi-download",
                                                             onClick: exportRoutes
                                                           }, {
-                                                            default: _withCtx(() => _cache[68] || (_cache[68] = [
-                                                              _createTextVNode("CSV")
-                                                            ])),
-                                                            _: 1,
-                                                            __: [68]
+                                                            default: _withCtx(() => [...(_cache[68] || (_cache[68] = [
+                                                              _createTextVNode("CSV", -1)
+                                                            ]))]),
+                                                            _: 1
                                                           })
                                                         ]),
                                                         (routeData.value)
@@ -2694,22 +2664,20 @@ return (_ctx, _cache) => {
                             onDragstart: $event => (onDragStart(sec.index, $event)),
                             onDragend: onDragEnd
                           }, {
-                            default: _withCtx(() => _cache[72] || (_cache[72] = [
-                              _createTextVNode("mdi-drag-vertical")
-                            ])),
-                            _: 2,
-                            __: [72]
-                          }, 1032, ["onDragstart"]),
+                            default: _withCtx(() => [...(_cache[72] || (_cache[72] = [
+                              _createTextVNode("mdi-drag-vertical", -1)
+                            ]))]),
+                            _: 1
+                          }, 8, ["onDragstart"]),
                           _createVNode(_component_v_icon, {
                             color: "warning",
                             size: "22",
                             class: "mr-1"
                           }, {
-                            default: _withCtx(() => _cache[73] || (_cache[73] = [
-                              _createTextVNode("mdi-text-box-outline")
-                            ])),
-                            _: 1,
-                            __: [73]
+                            default: _withCtx(() => [...(_cache[73] || (_cache[73] = [
+                              _createTextVNode("mdi-text-box-outline", -1)
+                            ]))]),
+                            _: 1
                           }),
                           _cache[76] || (_cache[76] = _createElementVNode("span", null, "系统日志", -1)),
                           _createVNode(_component_v_spacer),
@@ -2734,16 +2702,14 @@ return (_ctx, _cache) => {
                                 size: "16",
                                 class: "mr-1"
                               }, {
-                                default: _withCtx(() => _cache[74] || (_cache[74] = [
-                                  _createTextVNode("mdi-refresh")
-                                ])),
-                                _: 1,
-                                __: [74]
+                                default: _withCtx(() => [...(_cache[74] || (_cache[74] = [
+                                  _createTextVNode("mdi-refresh", -1)
+                                ]))]),
+                                _: 1
                               }),
-                              _cache[75] || (_cache[75] = _createTextVNode("刷新 "))
+                              _cache[75] || (_cache[75] = _createTextVNode("刷新 ", -1))
                             ]),
-                            _: 1,
-                            __: [75]
+                            _: 1
                           }, 8, ["loading"]),
                           _createVNode(_unref(LayoutBtns), {
                             index: sec.index,
@@ -2751,8 +2717,7 @@ return (_ctx, _cache) => {
                             onHide: toggleHidden
                           }, null, 8, ["index"])
                         ]),
-                        _: 2,
-                        __: [76]
+                        _: 2
                       }, 1024),
                       _createVNode(_component_v_card_text, null, {
                         default: _withCtx(() => [
@@ -2808,6 +2773,6 @@ return (_ctx, _cache) => {
 }
 
 };
-const AppPage = /*#__PURE__*/_export_sfc(_sfc_main, [['__scopeId',"data-v-0e1da580"]]);
+const AppPage = /*#__PURE__*/_export_sfc(_sfc_main, [['__scopeId',"data-v-e9134184"]]);
 
 export { AppPage as default };

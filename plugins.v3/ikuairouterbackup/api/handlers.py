@@ -169,6 +169,14 @@ class APIHandler:
             config['mp_storages'] = []
         return config
 
+    def preview_schedule(self, cron: str) -> Dict[str, Any]:
+        """仅预览定时备份，不写配置或变更当前任务。"""
+        try:
+            trigger, next_run = self.plugin.backup_schedule(cron)
+            return {"ok": True, "next_run": next_run.strftime("%Y-%m-%d %H:%M"), "timezone": str(trigger.timezone)}
+        except ValueError as err:
+            return {"ok": False, "error": f"执行周期无效，请检查五位 Cron 表达式（{err}）"}
+
     def save_config(self, data: dict) -> Dict[str, Any]:
         """保存完整配置（Vue 配置页）"""
         return self.plugin.save_vue_config(data or {})

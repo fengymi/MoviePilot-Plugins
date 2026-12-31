@@ -36,8 +36,9 @@
     "level": 1,
     "system_version": ">=3.2.9",
     "release": true,
-    "version": "3.1.1",
+    "version": "3.1.2",
     "history": {
+      "v3.1.2": "使用宿主可视化执行周期和标准配置保存流程，预览下次备份时间与时区。",
       "v3.1.1": "保存 Vue 配置时校验 Cron 并刷新宿主定时任务，保留独立的监控和立即备份任务。"
     }
   },
@@ -50,8 +51,9 @@
     "level": 1,
     "system_version": ">=3.2.9",
     "release": true,
-    "version": "2.0.0",
+    "version": "2.0.1",
     "history": {
+      "v2.0.1": "备份目标改为下拉选择本地磁盘或 MoviePilot 存储，可逐行添加、删除并独立设置目录和保留份数。",
       "v2.0.0": "迁移到 MoviePilot V3，支持同时备份到本地、多个 MoviePilot 存储实例和 WebDAV，各目标独立设置目录和保留份数。"
     }
   }

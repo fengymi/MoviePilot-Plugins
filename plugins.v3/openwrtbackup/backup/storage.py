@@ -15,7 +15,7 @@ def accounts():
             if not item.type or item.type == "local":
                 continue
             ref = str(getattr(item, "id", None) or item.type)
-            result.setdefault(ref, item.name or item.type)
+            result.setdefault(ref, f"{item.name or item.type} ({ref})")
     except Exception as err:
         logger.warning(f"读取 MoviePilot 存储列表失败: {err}")
     return result
@@ -26,14 +26,23 @@ def field_prefix(ref):
     return "target_" + ref.encode().hex() + "_"
 
 
-def load_targets(config):
+def storage_ref(prefix):
+    """还原表单中的存储实例标识，忽略损坏的旧字段。"""
+    match = re.fullmatch(r"target_([0-9a-f]+)_", prefix)
+    if match:
+        try:
+            return bytes.fromhex(match[1]).decode()
+        except ValueError:
+            logger.warning("跳过无法识别的存储目标")
+    return None
+
+
+def load_targets(config, selection):
     targets = []
-    for key, enabled in config.items():
-        match = re.fullmatch(r"target_([0-9a-f]+)_enabled", key)
-        if not match or not enabled:
+    for prefix in selection:
+        ref = storage_ref(prefix)
+        if not ref:
             continue
-        ref = bytes.fromhex(match[1]).decode()
-        prefix = field_prefix(ref)
         path = str(config.get(prefix + "path") or "").strip() or "/MoviePilot/openwrt_backups"
         try:
             keep = int(config.get(prefix + "keep", 7))

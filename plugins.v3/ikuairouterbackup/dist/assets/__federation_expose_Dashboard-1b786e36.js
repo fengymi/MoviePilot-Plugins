@@ -94,11 +94,10 @@ return (_ctx, _cache) => {
               size: "18",
               color: "primary"
             }, {
-              default: _withCtx(() => _cache[0] || (_cache[0] = [
-                _createTextVNode("mdi-router-network")
-              ])),
-              _: 1,
-              __: [0]
+              default: _withCtx(() => [...(_cache[0] || (_cache[0] = [
+                _createTextVNode("mdi-router-network", -1)
+              ]))]),
+              _: 1
             }),
             _createElementVNode("span", _hoisted_3, _toDisplayString(status.hostname || '爱快路由'), 1),
             (status.version)
@@ -200,11 +199,10 @@ return (_ctx, _cache) => {
             color: "error",
             size: "20"
           }, {
-            default: _withCtx(() => _cache[3] || (_cache[3] = [
-              _createTextVNode("mdi-alert-circle-outline")
-            ])),
-            _: 1,
-            __: [3]
+            default: _withCtx(() => [...(_cache[3] || (_cache[3] = [
+              _createTextVNode("mdi-alert-circle-outline", -1)
+            ]))]),
+            _: 1
           }),
           _createElementVNode("span", _hoisted_9, _toDisplayString(status.error || '无法连接爱快路由'), 1)
         ]))

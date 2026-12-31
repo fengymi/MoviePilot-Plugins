@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 import threading
 import time
 from pathlib import Path
@@ -41,7 +42,7 @@ class IkuaiRouterBackup(_PluginBase):
     # 插件图标
     plugin_icon = "https://raw.githubusercontent.com/xijin285/MoviePilot-Plugins/refs/heads/main/icons/ikuai.png"
     # 插件版本
-    plugin_version = "3.1.1"
+    plugin_version = "3.1.2"
     # 插件作者
     plugin_author = "fengymi"
     # 作者主页
@@ -135,7 +136,8 @@ class IkuaiRouterBackup(_PluginBase):
     _last_config_hash: str = ""  # 配置哈希值，用于判断是否需要重新初始化
 
     def init_plugin(self, config: Optional[dict] = None):
-        self._lock = threading.Lock()
+        if self._lock is None:
+            self._lock = threading.Lock()
         # 初始化管理器
         self._monitor_service = MonitorService(self)  # 初始化监控服务
         self._form_builder = FormBuilder(self)  # 初始化表单构建器
@@ -209,14 +211,25 @@ class IkuaiRouterBackup(_PluginBase):
         """注册插件API（使用routes模块）"""
         return get_api_routes(self)
 
+    @staticmethod
+    def backup_schedule(cron: str):
+        """让周期预览和宿主服务使用相同的时区和 Cron 解析规则。"""
+        trigger = CronTrigger.from_crontab(cron.strip(), timezone=settings.TZ)
+        next_run = trigger.get_next_fire_time(None, datetime.now(trigger.timezone))
+        if next_run is None:
+            raise ValueError("该周期没有可执行的日期")
+        return trigger, next_run
+
     def get_service(self) -> List[Dict[str, Any]]:
         services = []
         if self._enabled and self._cron:
             try:
+                trigger, next_run = self.backup_schedule(self._cron)
+                logger.info(f"{self.plugin_name} 声明定时备份 cron={self._cron}，时区={settings.TZ}，预计下次执行={next_run}")
                 services.append({
                     "id": "IkuaiRouterBackupService",
                     "name": f"{self.plugin_name}定时服务",
-                    "trigger": CronTrigger.from_crontab(self._cron.strip(), timezone=settings.TZ),
+                    "trigger": trigger,
                     "func": self.run_backup_job,
                     "kwargs": {}
                 })
@@ -263,7 +276,7 @@ class IkuaiRouterBackup(_PluginBase):
 
     def get_form(self) -> Tuple[List[dict], Dict[str, Any]]:
         """Vue 渲染模式：form 为 None，由前端 Config 组件接管"""
-        return None, self.get_vue_config()
+        return None, self._api_handler.get_config()
 
     def get_page(self) -> List[dict]:
         """Vue 渲染模式：插件页由前端 Page 组件接管"""
@@ -337,7 +350,7 @@ class IkuaiRouterBackup(_PluginBase):
             data = dict(data or {})
             data["cron"] = " ".join(str(data.get("cron", self._cron) or "").split())
             if data["cron"]:
-                CronTrigger.from_crontab(data["cron"], timezone=settings.TZ)
+                self.backup_schedule(data["cron"])
             # 密码字段不回传前端：为空时保留已存储的值，避免意外清空
             if not str(data.get('ikuai_password') or ''):
                 data['ikuai_password'] = self._ikuai_password

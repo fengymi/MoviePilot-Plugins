@@ -2,7 +2,7 @@
 表单构建模块
 负责构建插件配置表单
 """
-from ..backup.storage import accounts, field_prefix
+from ..backup.storage import accounts, field_prefix, storage_ref
 from typing import Tuple, List, Dict, Any
 
 
@@ -18,31 +18,7 @@ class FormBuilder:
     
     def build_form(self) -> Tuple[List[dict], Dict[str, Any]]:
         """构建配置表单"""
-        # 每个存储实例单独选择，路径和保留数量互不影响。
-        options = accounts()
-        for target in self.plugin._storage_targets:
-            options.setdefault(target["type"], f'{target["type"]}（不可用）')
-        storage_rows, defaults = [], {}
-        if not options:
-            storage_rows.append({"component": "VAlert", "props": {"type": "info", "variant": "tonal"},
-                                 "text": "未发现远程存储账号。可在 MoviePilot 中添加存储后重新打开配置页。"})
-        for ref, name in options.items():
-            if list(options.values()).count(name) > 1:
-                name = f"{name}（{ref}）"
-            prefix = field_prefix(ref)
-            defaults.update({prefix + "enabled": False, prefix + "path": "/MoviePilot/openwrt_backups",
-                             prefix + "keep": 7})
-            storage_rows.append({"component": "VRow", "content": [
-                {"component": "VCol", "props": {"cols": 12, "md": width}, "content": [
-                    {"component": component, "props": {"model": prefix + field, "label": label, **props}}
-                ]}
-                for width, component, field, label, props in [
-                    (4, "VSwitch", "enabled", f"备份到 {name}", {"color": "primary"}),
-                    (5, "VTextField", "path", "目标目录", {"placeholder": "/MoviePilot/openwrt_backups"}),
-                    (3, "VTextField", "keep", "保留数量（0 不清理）", {"type": "number", "min": 0}),
-                ]
-            ]})
-        default_backup_location_desc = "插件数据目录"
+        storage_rows, defaults = self._storage_form()
         return [
             {
                 'component': 'VForm',
@@ -97,20 +73,12 @@ class FormBuilder:
                             {
                                 'component': 'VCardText',
                                 'content': [
-                                    {
-                                        'component': 'VRow',
-                                        'content': [
-                                            {'component': 'VCol', 'props': {'cols': 12, 'md': 4}, 'content': [{'component': 'VSwitch', 'props': {'model': 'enable_local_backup', 'label': '启用本地备份', 'color': 'primary', 'prepend-icon': 'mdi-folder-home'}}]},
-                                            {'component': 'VCol', 'props': {'cols': 12, 'md': 8}, 'content': [{'component': 'VTextField', 'props': {'model': 'backup_path', 'label': '备份文件存储路径', 'placeholder': f'默认为{default_backup_location_desc}', 'prepend-inner-icon': 'mdi-folder'}}]},
-                                        ],
-                                    },
                                     *storage_rows,
                                     {
                                         'component': 'VRow',
                                         'content': [
-                                            {'component': 'VCol', 'props': {'cols': 12, 'md': 4}, 'content': [{'component': 'VTextField', 'props': {'model': 'keep_backup_num', 'label': '备份保留数量', 'type': 'number', 'placeholder': '例如: 7', 'prepend-inner-icon': 'mdi-counter'}}]},
-                                            {'component': 'VCol', 'props': {'cols': 12, 'md': 4}, 'content': [{'component': 'VTextField', 'props': {'model': 'retry_count', 'label': '最大重试次数', 'type': 'number', 'placeholder': '3', 'prepend-inner-icon': 'mdi-refresh'}}]},
-                                            {'component': 'VCol', 'props': {'cols': 12, 'md': 4}, 'content': [{'component': 'VTextField', 'props': {'model': 'retry_interval', 'label': '重试间隔(秒)', 'type': 'number', 'placeholder': '60', 'prepend-inner-icon': 'mdi-timer'}}]},
+                                            {'component': 'VCol', 'props': {'cols': 12, 'md': 6}, 'content': [{'component': 'VTextField', 'props': {'model': 'retry_count', 'label': '最大重试次数', 'type': 'number', 'placeholder': '3', 'prepend-inner-icon': 'mdi-refresh'}}]},
+                                            {'component': 'VCol', 'props': {'cols': 12, 'md': 6}, 'content': [{'component': 'VTextField', 'props': {'model': 'retry_interval', 'label': '重试间隔(秒)', 'type': 'number', 'placeholder': '60', 'prepend-inner-icon': 'mdi-timer'}}]},
                                         ],
                                     },
                                 ]
@@ -277,8 +245,73 @@ class FormBuilder:
             "enabled": False, "notify": False, "cron": "0 3 * * *", "onlyonce": False,
             "retry_count": 3, "retry_interval": 60, "openwrt_host": "",
             "openwrt_username": "root", "openwrt_password": "",
-            "enable_local_backup": True, "backup_path": "", "keep_backup_num": 7,
+            "backup_path": self.plugin._backup_path, "keep_backup_num": self.plugin._keep_backup_num,
             "enable_webdav": False, "webdav_url": "", "webdav_username": "",
             "webdav_password": "", "webdav_path": "", "webdav_keep_backup_num": 7
         }
 
+
+    def _storage_form(self):
+        """每个可用实例预留一行，按选择顺序展示，目录和份数跟随账号。"""
+        choices = [{"title": "本地磁盘", "value": "local"}]
+        defaults = {}
+        options = accounts()
+        selected = self.plugin._storage_selection
+        for prefix in selected:
+            if prefix != "local":
+                ref = storage_ref(prefix)
+                options.setdefault(ref, f"{ref}（不可用）")
+        for ref, name in options.items():
+            prefix = field_prefix(ref)
+            choices.append({"title": name, "value": prefix})
+            defaults.update({prefix + "path": "/MoviePilot/openwrt_backups", prefix + "keep": 7})
+        defaults.update(self.plugin._storage_config)
+        defaults.update({
+            "storage_choices": choices,
+            "storage_selection": list(selected),
+            "storage_backup_enable": self.plugin._storage_backup_enable,
+        })
+        rows = [{"component": "VSwitch", "props": {
+            "model": "storage_backup_enable", "label": "存储备份（MoviePilot 存储）",
+            "color": "success", "inset": True, "prepend-icon": "mdi-database-outline",
+        }}]
+        rows.extend(self._target_row(i) for i in range(len(choices)))
+        rows.append({"component": "VBtn", "text": "添加备份目标", "props": {
+            "show": "storage_backup_enable", "color": "primary", "variant": "tonal",
+            "class": "mb-4", "prepend-icon": "mdi-plus", "size": "small",
+            "disabled": "{{ storage_selection.length >= storage_choices.length || storage_selection.includes(null) }}",
+            "onClick": "() => storage_selection.push(null)",
+        }})
+        return rows, defaults
+
+    @staticmethod
+    def _target_row(index):
+        """V3 表单的 model 是平面字段，按当前下拉值动态绑定配置键。"""
+        current = f"storage_selection[{index}]"
+
+        def col(width, component, **props):
+            return {"component": "VCol", "props": {"cols": 12 if width > 3 else width * 3, "md": width},
+                    "content": [{"component": component, "props": props}]}
+
+        def binding(key):
+            return {"modelValue": "{{ " + key + " }}", "onUpdate:modelValue": f"value => {key} = value"}
+
+        def field(local_key, suffix):
+            key = f"model[{current} === 'local' ? '{local_key}' : {current} + '{suffix}']"
+            return {**binding(key), "disabled": "{{ !" + current + " }}"}
+
+        return {"component": "VRow", "props": {
+            "show": f"storage_backup_enable && storage_selection.length > {index}",
+            "class": "mb-2", "align": "start", "dense": True,
+        }, "content": [
+            col(4, "VSelect", label="选择存储", density="compact", **binding(current),
+                items="{{ storage_choices.filter(item => item.value === " + current +
+                      " || !storage_selection.includes(item.value)) }}"),
+            col(4, "VTextField", label="目录", density="compact", **field("backup_path", "path"),
+                placeholder="{{ " + current + " === 'local' ? '默认使用插件数据目录' : '/MoviePilot/openwrt_backups' }}",
+                **{"prepend-inner-icon": "mdi-folder-outline"}),
+            col(3, "VTextField", label="保留份数", type="number", min=0, density="compact",
+                hint="0 不清理", **{"persistent-hint": True}, **field("keep_backup_num", "keep")),
+            col(1, "VBtn", icon="mdi-delete-outline", title="删除该目标", color="error", variant="text",
+                size="small", onClick=f"() => storage_selection.splice({index}, 1)"),
+        ]}

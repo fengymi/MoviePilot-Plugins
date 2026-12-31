@@ -31,10 +31,12 @@ def test_multiple_targets(tmp_path, monkeypatch):
     plugin.init_plugin(config)
     assert plugin.get_service()[0]["func"] == plugin.run_backup_job
     form, defaults = plugin.get_form()
-    for ref in ("one", "two"):
-        field = storage.field_prefix(ref)+"enabled"
-        assert field in str(form) and field in defaults
-        assert plugin.update_config.call_args.args[0][field]
+    assert "VSelect" in str(form) and "添加备份目标" in str(form)
+    assert "启用本地备份" not in str(form)
+    keys = ["local", storage.field_prefix("one"), storage.field_prefix("two")]
+    assert defaults["storage_selection"] == keys
+    assert [item["value"] for item in defaults["storage_choices"]] == keys
+    assert plugin.update_config.call_args.args[0]["storage_selection"] == keys
     src = tmp_path / name
     src.write_bytes(b"backup")
     executor = plugin._backup_executor
@@ -62,3 +64,25 @@ def test_no_target_does_not_download(tmp_path):
     plugin.run_backup_job()
     plugin._backup_executor.openwrt_client.connect.assert_not_called()
     assert plugin._send_notification.call_args.kwargs["success"] is False
+
+
+def test_dropdown_remove_and_disable(tmp_path, monkeypatch):
+    monkeypatch.setattr(storage, "StorageHelper", Mock(return_value=Mock(get_storagies=lambda: [])))
+    plugin = OpenWrtBackup.__new__(OpenWrtBackup)
+    plugin.update_config = Mock()
+    plugin.get_data_path = lambda: tmp_path
+    first, second = map(storage.field_prefix, ("drive.a", "drive.b"))
+    config = {"storage_selection": [second, None], "enable_local_backup": True,
+              first+"enabled": True, second+"path": "/custom", second+"keep": 0,
+              "enable_webdav": True}
+    plugin.init_plugin(config)
+    assert not plugin._enable_local_backup
+    assert plugin._storage_targets == [{"type": "drive.b", "path": "/custom", "keep_backup_num": 0}]
+    plugin.init_plugin(dict(plugin.update_config.call_args.args[0], storage_backup_enable=False))
+    assert not plugin._storage_targets and plugin._enable_webdav
+    _, defaults = plugin.get_form()
+    assert defaults["storage_selection"] == [second]
+    assert defaults[second+"path"] == "/custom"
+    assert "不可用" in defaults["storage_choices"][1]["title"]
+    plugin.init_plugin(dict(plugin.update_config.call_args.args[0], storage_selection=[], storage_backup_enable=True))
+    assert not plugin._enable_local_backup and not plugin._storage_targets

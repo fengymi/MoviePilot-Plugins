@@ -2,7 +2,7 @@
 配置加载模块
 负责加载和更新插件配置
 """
-from ..backup.storage import load_targets
+from ..backup.storage import load_targets, storage_ref
 from typing import Optional
 from app.sdk.logging import logger
 
@@ -39,15 +39,29 @@ class ConfigLoader:
         # 本地备份配置
         # 保留未启用或暂时离线的账号配置，避免一次性任务回写时丢失。
         self.plugin._storage_config = {k: v for k, v in saved_config.items() if k.startswith("target_")}
-        self.plugin._storage_targets = load_targets(self.plugin._storage_config)
-        self.plugin._enable_local_backup = bool(saved_config.get("enable_local_backup", True))
+        fields = self.plugin._storage_config
+        selection = saved_config.get("storage_selection")
+        if not isinstance(selection, list):
+            # 旧版使用本地开关和独立的账号开关，只在首次迁移时读取。
+            selection = ["local"] if saved_config.get("enable_local_backup", True) else []
+            selection.extend(k.removesuffix("enabled") for k, v in fields.items() if k.endswith("enabled") and v)
+        selection = list(dict.fromkeys(key for key in selection if isinstance(key, str)
+                                       and (key == "local" or storage_ref(key))))
+        self.plugin._storage_selection = selection
+        for key in list(fields):
+            if key.endswith("_enabled"):
+                del fields[key]
+        active = bool(saved_config.get("storage_backup_enable", bool(selection)))
+        self.plugin._storage_backup_enable = active
+        self.plugin._storage_targets = load_targets(fields, selection) if active else []
+        self.plugin._enable_local_backup = active and "local" in self.plugin._storage_selection
         configured_backup_path = str(saved_config.get("backup_path", "")).strip()
         if not configured_backup_path:
             self.plugin._backup_path = str(self.plugin.get_data_path())
             logger.info(f"{self.plugin_name} 备份文件存储路径未配置，使用默认: {self.plugin._backup_path}")
         else:
             self.plugin._backup_path = configured_backup_path
-        self.plugin._keep_backup_num = int(saved_config.get("keep_backup_num", 7))
+        self.plugin._keep_backup_num = int(saved_config.get("keep_backup_num", 7) or 0)
         
         # WebDAV配置
         self.plugin._enable_webdav = bool(saved_config.get("enable_webdav", False))

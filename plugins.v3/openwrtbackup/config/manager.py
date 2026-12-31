@@ -18,6 +18,8 @@ class ConfigManager:
         """更新插件配置"""
         self.plugin.update_config({
             **self.plugin._storage_config,
+            "storage_backup_enable": self.plugin._storage_backup_enable,
+            "storage_selection": self.plugin._storage_selection,
             "enabled": self.plugin._enabled,
             "notify": self.plugin._notify,
             "cron": self.plugin._cron,

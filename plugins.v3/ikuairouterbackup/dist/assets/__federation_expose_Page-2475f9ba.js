@@ -532,11 +532,10 @@ return (_ctx, _cache) => {
           loading: loading.value,
           onClick: loadAll
         }, {
-          default: _withCtx(() => _cache[9] || (_cache[9] = [
+          default: _withCtx(() => [...(_cache[9] || (_cache[9] = [
             _createElementVNode("span", { class: "d-none d-sm-inline" }, "刷新", -1)
-          ])),
-          _: 1,
-          __: [9]
+          ]))]),
+          _: 1
         }, 8, ["loading"]),
         _createVNode(_component_v_btn, {
           variant: "tonal",
@@ -546,11 +545,10 @@ return (_ctx, _cache) => {
           loading: backingUp.value,
           onClick: runBackupNow
         }, {
-          default: _withCtx(() => _cache[10] || (_cache[10] = [
+          default: _withCtx(() => [...(_cache[10] || (_cache[10] = [
             _createElementVNode("span", { class: "d-none d-sm-inline" }, "立即备份", -1)
-          ])),
-          _: 1,
-          __: [10]
+          ]))]),
+          _: 1
         }, 8, ["loading"]),
         _createVNode(_component_v_btn, {
           variant: "tonal",
@@ -559,11 +557,10 @@ return (_ctx, _cache) => {
           "prepend-icon": "mdi-cog-outline",
           onClick: _cache[0] || (_cache[0] = $event => (emit('switch')))
         }, {
-          default: _withCtx(() => _cache[11] || (_cache[11] = [
+          default: _withCtx(() => [...(_cache[11] || (_cache[11] = [
             _createElementVNode("span", { class: "d-none d-sm-inline" }, "插件配置", -1)
-          ])),
-          _: 1,
-          __: [11]
+          ]))]),
+          _: 1
         }),
         _createVNode(_component_v_btn, {
           variant: "tonal",
@@ -572,11 +569,10 @@ return (_ctx, _cache) => {
           "prepend-icon": "mdi-close",
           onClick: _cache[1] || (_cache[1] = $event => (emit('close')))
         }, {
-          default: _withCtx(() => _cache[12] || (_cache[12] = [
+          default: _withCtx(() => [...(_cache[12] || (_cache[12] = [
             _createElementVNode("span", { class: "d-none d-sm-inline" }, "关闭", -1)
-          ])),
-          _: 1,
-          __: [12]
+          ]))]),
+          _: 1
         })
       ])
     ]),
@@ -684,7 +680,7 @@ return (_ctx, _cache) => {
             color: "#22c55e",
             class: "mr-1"
           }),
-          _cache[19] || (_cache[19] = _createTextVNode(" 备份管理 "))
+          _cache[19] || (_cache[19] = _createTextVNode(" 备份管理 ", -1))
         ]),
         _createElementVNode("span", _hoisted_30, [
           _createVNode(_component_v_btn, {
@@ -696,11 +692,10 @@ return (_ctx, _cache) => {
             disabled: busy.value,
             onClick: runBackupNow
           }, {
-            default: _withCtx(() => _cache[20] || (_cache[20] = [
-              _createTextVNode(" 立即备份 ")
-            ])),
-            _: 1,
-            __: [20]
+            default: _withCtx(() => [...(_cache[20] || (_cache[20] = [
+              _createTextVNode(" 立即备份 ", -1)
+            ]))]),
+            _: 1
           }, 8, ["loading", "disabled"]),
           _createVNode(_component_v_btn, {
             variant: "tonal",
@@ -709,11 +704,10 @@ return (_ctx, _cache) => {
             "prepend-icon": "mdi-backup-restore",
             onClick: openRestoreDialog
           }, {
-            default: _withCtx(() => _cache[21] || (_cache[21] = [
-              _createTextVNode(" 恢复备份 ")
-            ])),
-            _: 1,
-            __: [21]
+            default: _withCtx(() => [...(_cache[21] || (_cache[21] = [
+              _createTextVNode(" 恢复备份 ", -1)
+            ]))]),
+            _: 1
           })
         ])
       ]),
@@ -769,7 +763,7 @@ return (_ctx, _cache) => {
                   color: "primary",
                   class: "mr-2"
                 }),
-                _cache[23] || (_cache[23] = _createTextVNode(" 备份文件 ")),
+                _cache[23] || (_cache[23] = _createTextVNode(" 备份文件 ", -1)),
                 _createVNode(_component_v_chip, {
                   size: "x-small",
                   variant: "tonal",
@@ -788,15 +782,13 @@ return (_ctx, _cache) => {
                   loading: restoreDialog.loading,
                   onClick: openRestoreDialog
                 }, {
-                  default: _withCtx(() => _cache[22] || (_cache[22] = [
-                    _createTextVNode("刷新")
-                  ])),
-                  _: 1,
-                  __: [22]
+                  default: _withCtx(() => [...(_cache[22] || (_cache[22] = [
+                    _createTextVNode("刷新", -1)
+                  ]))]),
+                  _: 1
                 }, 8, ["loading"])
               ]),
-              _: 1,
-              __: [23]
+              _: 1
             }),
             _createVNode(_component_v_card_text, null, {
               default: _withCtx(() => [
@@ -806,11 +798,10 @@ return (_ctx, _cache) => {
                   density: "compact",
                   class: "mb-3"
                 }, {
-                  default: _withCtx(() => _cache[24] || (_cache[24] = [
-                    _createTextVNode(" 恢复会用备份文件覆盖路由器当前全部配置，操作前会自动创建恢复点。下载 / 删除只影响备份文件本身，不影响路由器。 ")
-                  ])),
-                  _: 1,
-                  __: [24]
+                  default: _withCtx(() => [...(_cache[24] || (_cache[24] = [
+                    _createTextVNode(" 恢复会用备份文件覆盖路由器当前全部配置，操作前会自动创建恢复点。下载 / 删除只影响备份文件本身，不影响路由器。 ", -1)
+                  ]))]),
+                  _: 1
                 }),
                 (!restoreDialog.enableRestore)
                   ? (_openBlock(), _createBlock(_component_v_alert, {
@@ -820,11 +811,10 @@ return (_ctx, _cache) => {
                       density: "compact",
                       class: "mb-3"
                     }, {
-                      default: _withCtx(() => _cache[25] || (_cache[25] = [
-                        _createTextVNode(" 恢复功能未启用（插件配置 → 恢复设置）。当前仍可下载或删除备份文件。 ")
-                      ])),
-                      _: 1,
-                      __: [25]
+                      default: _withCtx(() => [...(_cache[25] || (_cache[25] = [
+                        _createTextVNode(" 恢复功能未启用（插件配置 → 恢复设置）。当前仍可下载或删除备份文件。 ", -1)
+                      ]))]),
+                      _: 1
                     }))
                   : _createCommentVNode("", true),
                 (restoreDialog.backups.length)
@@ -838,11 +828,10 @@ return (_ctx, _cache) => {
                             size: "16",
                             color: "primary"
                           }, {
-                            default: _withCtx(() => _cache[26] || (_cache[26] = [
-                              _createTextVNode("mdi-file-cog-outline")
-                            ])),
-                            _: 1,
-                            __: [26]
+                            default: _withCtx(() => [...(_cache[26] || (_cache[26] = [
+                              _createTextVNode("mdi-file-cog-outline", -1)
+                            ]))]),
+                            _: 1
                           }),
                           _createElementVNode("span", {
                             class: "restore-name",
@@ -868,12 +857,11 @@ return (_ctx, _cache) => {
                             loading: restoreDialog.restoring === b.filename,
                             onClick: $event => (askRestore(b))
                           }, {
-                            default: _withCtx(() => _cache[27] || (_cache[27] = [
-                              _createTextVNode("恢复")
-                            ])),
-                            _: 2,
-                            __: [27]
-                          }, 1032, ["disabled", "loading", "onClick"]),
+                            default: _withCtx(() => [...(_cache[27] || (_cache[27] = [
+                              _createTextVNode("恢复", -1)
+                            ]))]),
+                            _: 1
+                          }, 8, ["disabled", "loading", "onClick"]),
                           _createVNode(_component_v_btn, {
                             size: "x-small",
                             variant: "text",
@@ -904,11 +892,10 @@ return (_ctx, _cache) => {
                   variant: "text",
                   onClick: _cache[2] || (_cache[2] = $event => (restoreDialog.show = false))
                 }, {
-                  default: _withCtx(() => _cache[28] || (_cache[28] = [
-                    _createTextVNode("关闭")
-                  ])),
-                  _: 1,
-                  __: [28]
+                  default: _withCtx(() => [...(_cache[28] || (_cache[28] = [
+                    _createTextVNode("关闭", -1)
+                  ]))]),
+                  _: 1
                 })
               ]),
               _: 1
@@ -936,21 +923,19 @@ return (_ctx, _cache) => {
                   color: "error",
                   class: "mr-2"
                 }),
-                _cache[29] || (_cache[29] = _createTextVNode(" 删除备份文件？ "))
+                _cache[29] || (_cache[29] = _createTextVNode(" 删除备份文件？ ", -1))
               ]),
-              _: 1,
-              __: [29]
+              _: 1
             }),
             _createVNode(_component_v_card_text, null, {
               default: _withCtx(() => [
-                _cache[30] || (_cache[30] = _createTextVNode(" 将从 ")),
+                _cache[30] || (_cache[30] = _createTextVNode(" 将从 ", -1)),
                 _createElementVNode("b", null, _toDisplayString(deleteConfirm.backup?.source || '本地备份'), 1),
-                _cache[31] || (_cache[31] = _createTextVNode(" 中永久删除 ")),
+                _cache[31] || (_cache[31] = _createTextVNode(" 中永久删除 ", -1)),
                 _createElementVNode("b", null, _toDisplayString(deleteConfirm.backup?.filename), 1),
-                _cache[32] || (_cache[32] = _createTextVNode("，删除后不可恢复。 "))
+                _cache[32] || (_cache[32] = _createTextVNode("，删除后不可恢复。 ", -1))
               ]),
-              _: 1,
-              __: [30,31,32]
+              _: 1
             }),
             _createVNode(_component_v_card_actions, null, {
               default: _withCtx(() => [
@@ -959,11 +944,10 @@ return (_ctx, _cache) => {
                   variant: "text",
                   onClick: _cache[4] || (_cache[4] = $event => (deleteConfirm.show = false))
                 }, {
-                  default: _withCtx(() => _cache[33] || (_cache[33] = [
-                    _createTextVNode("取消")
-                  ])),
-                  _: 1,
-                  __: [33]
+                  default: _withCtx(() => [...(_cache[33] || (_cache[33] = [
+                    _createTextVNode("取消", -1)
+                  ]))]),
+                  _: 1
                 }),
                 _createVNode(_component_v_btn, {
                   color: "error",
@@ -971,11 +955,10 @@ return (_ctx, _cache) => {
                   loading: deleteConfirm.loading,
                   onClick: doDelete
                 }, {
-                  default: _withCtx(() => _cache[34] || (_cache[34] = [
-                    _createTextVNode("确认删除")
-                  ])),
-                  _: 1,
-                  __: [34]
+                  default: _withCtx(() => [...(_cache[34] || (_cache[34] = [
+                    _createTextVNode("确认删除", -1)
+                  ]))]),
+                  _: 1
                 }, 8, ["loading"])
               ]),
               _: 1
@@ -1003,19 +986,17 @@ return (_ctx, _cache) => {
                   color: "error",
                   class: "mr-2"
                 }),
-                _cache[35] || (_cache[35] = _createTextVNode(" 确认恢复？ "))
+                _cache[35] || (_cache[35] = _createTextVNode(" 确认恢复？ ", -1))
               ]),
-              _: 1,
-              __: [35]
+              _: 1
             }),
             _createVNode(_component_v_card_text, null, {
               default: _withCtx(() => [
-                _cache[36] || (_cache[36] = _createTextVNode(" 将使用 ")),
+                _cache[36] || (_cache[36] = _createTextVNode(" 将使用 ", -1)),
                 _createElementVNode("b", null, _toDisplayString(restoreConfirm.backup?.filename), 1),
                 _createTextVNode("（" + _toDisplayString(restoreConfirm.backup?.source || '本地备份') + "） 覆盖路由器当前配置，恢复期间路由器可能短暂离线。确定继续吗？ ", 1)
               ]),
-              _: 1,
-              __: [36]
+              _: 1
             }),
             _createVNode(_component_v_card_actions, null, {
               default: _withCtx(() => [
@@ -1024,11 +1005,10 @@ return (_ctx, _cache) => {
                   variant: "text",
                   onClick: _cache[6] || (_cache[6] = $event => (restoreConfirm.show = false))
                 }, {
-                  default: _withCtx(() => _cache[37] || (_cache[37] = [
-                    _createTextVNode("取消")
-                  ])),
-                  _: 1,
-                  __: [37]
+                  default: _withCtx(() => [...(_cache[37] || (_cache[37] = [
+                    _createTextVNode("取消", -1)
+                  ]))]),
+                  _: 1
                 }),
                 _createVNode(_component_v_btn, {
                   color: "error",
@@ -1036,11 +1016,10 @@ return (_ctx, _cache) => {
                   loading: restoreDialog.restoring === restoreConfirm.backup?.filename,
                   onClick: doRestore
                 }, {
-                  default: _withCtx(() => _cache[38] || (_cache[38] = [
-                    _createTextVNode("确认恢复")
-                  ])),
-                  _: 1,
-                  __: [38]
+                  default: _withCtx(() => [...(_cache[38] || (_cache[38] = [
+                    _createTextVNode("确认恢复", -1)
+                  ]))]),
+                  _: 1
                 }, 8, ["loading"])
               ]),
               _: 1
@@ -1060,7 +1039,7 @@ return (_ctx, _cache) => {
             color: "#f59e0b",
             class: "mr-1"
           }),
-          _cache[40] || (_cache[40] = _createTextVNode(" 告警记录 ")),
+          _cache[40] || (_cache[40] = _createTextVNode(" 告警记录 ", -1)),
           _createVNode(_component_v_chip, {
             size: "x-small",
             variant: "tonal",
@@ -1080,11 +1059,10 @@ return (_ctx, _cache) => {
                 color: "error",
                 class: "ml-1"
               }, {
-                default: _withCtx(() => _cache[39] || (_cache[39] = [
-                  _createTextVNode("告警中")
-                ])),
-                _: 1,
-                __: [39]
+                default: _withCtx(() => [...(_cache[39] || (_cache[39] = [
+                  _createTextVNode("告警中", -1)
+                ]))]),
+                _: 1
               }))
             : _createCommentVNode("", true)
         ]),
@@ -1099,11 +1077,10 @@ return (_ctx, _cache) => {
             loading: alertsLoading.value,
             onClick: loadAlerts
           }, {
-            default: _withCtx(() => _cache[41] || (_cache[41] = [
-              _createTextVNode("刷新")
-            ])),
-            _: 1,
-            __: [41]
+            default: _withCtx(() => [...(_cache[41] || (_cache[41] = [
+              _createTextVNode("刷新", -1)
+            ]))]),
+            _: 1
           }, 8, ["loading"]),
           (alerts.items.length)
             ? (_openBlock(), _createBlock(_component_v_btn, {
@@ -1113,11 +1090,10 @@ return (_ctx, _cache) => {
                 color: "error",
                 onClick: clearAlerts
               }, {
-                default: _withCtx(() => _cache[42] || (_cache[42] = [
-                  _createTextVNode("清空")
-                ])),
-                _: 1,
-                __: [42]
+                default: _withCtx(() => [...(_cache[42] || (_cache[42] = [
+                  _createTextVNode("清空", -1)
+                ]))]),
+                _: 1
               }))
             : _createCommentVNode("", true)
         ])
@@ -1162,7 +1138,7 @@ return (_ctx, _cache) => {
             color: "#6366f1",
             class: "mr-1"
           }),
-          _cache[44] || (_cache[44] = _createTextVNode(" 完整监控 "))
+          _cache[44] || (_cache[44] = _createTextVNode(" 完整监控 ", -1))
         ])
       ]),
       _createElementVNode("div", _hoisted_59, [
@@ -1173,9 +1149,9 @@ return (_ctx, _cache) => {
             color: "primary",
             class: "mr-1"
           }),
-          _cache[45] || (_cache[45] = _createTextVNode(" 实时监控（性能负载 / 终端排行 / 协议排行 / 在线终端等 14 视图）/ 线路监控 / 系统日志，请到左侧导航「")),
+          _cache[45] || (_cache[45] = _createTextVNode(" 实时监控（性能负载 / 终端排行 / 协议排行 / 在线终端等 14 视图）/ 线路监控 / 系统日志，请到左侧导航「", -1)),
           _cache[46] || (_cache[46] = _createElementVNode("strong", null, "爱快路由", -1)),
-          _cache[47] || (_cache[47] = _createTextVNode("」页面查看。 "))
+          _cache[47] || (_cache[47] = _createTextVNode("」页面查看。 ", -1))
         ]),
         _createElementVNode("p", null, [
           _createVNode(_component_v_icon, {
@@ -1184,9 +1160,9 @@ return (_ctx, _cache) => {
             color: "primary",
             class: "mr-1"
           }),
-          _cache[48] || (_cache[48] = _createTextVNode(" 定时备份 / 存储备份 / WebDAV / 负载告警等设置，点击右上角「")),
+          _cache[48] || (_cache[48] = _createTextVNode(" 定时备份 / 存储备份 / WebDAV / 负载告警等设置，点击右上角「", -1)),
           _cache[49] || (_cache[49] = _createElementVNode("strong", null, "插件配置", -1)),
-          _cache[50] || (_cache[50] = _createTextVNode("」。 "))
+          _cache[50] || (_cache[50] = _createTextVNode("」。 ", -1))
         ])
       ])
     ])

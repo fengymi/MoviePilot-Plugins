@@ -26,7 +26,7 @@ class ConfigLoader:
         
         # 基本配置
         self.plugin._enabled = bool(saved_config.get("enabled", False))
-        self.plugin._cron = str(saved_config.get("cron", "0 3 * * *"))
+        self.plugin._cron = " ".join(str(saved_config.get("cron", "0 3 * * *") or "").split())
         self.plugin._onlyonce = bool(saved_config.get("onlyonce", False))
         self.plugin._notify = bool(saved_config.get("notify", False))
         self.plugin._retry_count = int(saved_config.get("retry_count", 3))

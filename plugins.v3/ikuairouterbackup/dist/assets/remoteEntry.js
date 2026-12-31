@@ -60,17 +60,17 @@ const currentImports = {};
       const exportSet = new Set(['Module', '__esModule', 'default', '_export_sfc']);
       let moduleMap = {
 "./AppPage":()=>{
-      dynamicLoadingCss(["style-feb22641.css"], false, './AppPage');
-      return __federation_import('./__federation_expose_AppPage-05954ac3.js').then(module =>Object.keys(module).every(item => exportSet.has(item)) ? () => module.default : () => module)},
+      dynamicLoadingCss(["style-6b2f0abf.css"], false, './AppPage');
+      return __federation_import('./__federation_expose_AppPage-4ec5e762.js').then(module =>Object.keys(module).every(item => exportSet.has(item)) ? () => module.default : () => module)},
 "./Page":()=>{
-      dynamicLoadingCss(["style-feb22641.css"], false, './Page');
-      return __federation_import('./__federation_expose_Page-2cfdcf49.js').then(module =>Object.keys(module).every(item => exportSet.has(item)) ? () => module.default : () => module)},
+      dynamicLoadingCss(["style-6b2f0abf.css"], false, './Page');
+      return __federation_import('./__federation_expose_Page-2475f9ba.js').then(module =>Object.keys(module).every(item => exportSet.has(item)) ? () => module.default : () => module)},
 "./Config":()=>{
-      dynamicLoadingCss(["style-feb22641.css"], false, './Config');
-      return __federation_import('./__federation_expose_Config-bb106810.js').then(module =>Object.keys(module).every(item => exportSet.has(item)) ? () => module.default : () => module)},
+      dynamicLoadingCss(["style-6b2f0abf.css"], false, './Config');
+      return __federation_import('./__federation_expose_Config-a313ce04.js').then(module =>Object.keys(module).every(item => exportSet.has(item)) ? () => module.default : () => module)},
 "./Dashboard":()=>{
-      dynamicLoadingCss(["style-feb22641.css"], false, './Dashboard');
-      return __federation_import('./__federation_expose_Dashboard-4be5ecb7.js').then(module =>Object.keys(module).every(item => exportSet.has(item)) ? () => module.default : () => module)},};
+      dynamicLoadingCss(["style-6b2f0abf.css"], false, './Dashboard');
+      return __federation_import('./__federation_expose_Dashboard-1b786e36.js').then(module =>Object.keys(module).every(item => exportSet.has(item)) ? () => module.default : () => module)},};
       const seen = {};
       const dynamicLoadingCss = (cssFilePaths, dontAppendStylesToHead, exposeItemName) => {
         const metaUrl = import.meta.url;

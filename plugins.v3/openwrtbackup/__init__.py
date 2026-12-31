@@ -34,7 +34,7 @@ class OpenWrtBackup(_PluginBase):
     # 插件图标
     plugin_icon = "https://raw.githubusercontent.com/xijin285/MoviePilot-Plugins/refs/heads/main/icons/openwrt.png"
     # 插件版本
-    plugin_version = "2.0.0"
+    plugin_version = "2.0.1"
     # 插件作者
     plugin_author = "fengymi"
     # 作者主页
@@ -64,6 +64,8 @@ class OpenWrtBackup(_PluginBase):
     _openwrt_username: str = "root"
     _openwrt_password: str = ""
     _storage_targets = ()
+    _storage_backup_enable = True
+    _storage_selection = ("local",)
     _storage_config = {}
     _enable_local_backup: bool = True  # 本地备份开关
     _backup_path: str = ""
